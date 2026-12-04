@@ -2,17 +2,11 @@
 <html lang="pt-br">
 <head>
 <meta charset="utf-8">
-<meta name="viewport" content="width=device-width, initial-scale=1">
-<title>Painel dos noivos</title>
 <meta name="robots" content="noindex">
-<link rel="preconnect" href="https://fonts.googleapis.com">
-<link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
-<link href="https://fonts.googleapis.com/css2?family=Figtree:wght@400;500;600;700&family=Instrument+Serif:ital@0;1&display=swap" rel="stylesheet">
-<link rel="stylesheet" href="../assets/painel.css">
-<script src="https://cdn.jsdelivr.net/npm/qrcode-generator@1.4.4/qrcode.js"></script>
+<title>nosso casamento</title>
+<!-- O painel agora fica dentro do site do casamento, na aba “presentes”.
+     Este endereço continua existindo porque os e-mails de confirmação e de senha voltam pra cá. -->
+<script>location.replace('../' + location.search + (location.hash && location.hash.length > 1 ? location.hash : '#presentes'));</script>
 </head>
-<body>
-<div id="app"><div class="carregando">carregando…</div></div>
-<script type="module" src="../assets/painel.js"></script>
-</body>
+<body><p><a href="../#presentes">abrir o site</a></p></body>
 </html>

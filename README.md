@@ -3,7 +3,7 @@
 Dois sites ligados ao mesmo banco de dados (Supabase):
 
 - **Site da lista** (`/`): vai para os convidados. Mostra o evento, os presentes e as vaquinhas, gera o Pix e recebe as confirmações de presença. Não precisa de login.
-- **Painel dos noivos** (`/painel/`): só os noivos entram, com e-mail e senha. Lá eles cadastram presentes, veem quem deu o quê, confirmam os Pix recebidos, veem quem vai ao evento e personalizam a lista.
+- **Site do casamento** (raiz): os noivos entram com e-mail e senha e organizam tudo (convidados, mesas, madrinhas, orçamento, fornecedores, cronograma…). Fica salvo na conta, na tabela `planejamentos`. A aba **presentes** é onde cadastram presentes, veem quem deu o quê, confirmam os Pix, veem as presenças, pegam o link da lista e mudam a aparência. O endereço antigo `/painel/` só redireciona pra cá (os e-mails de confirmação voltam por ele).
 
 O Pix vai direto para a chave dos noivos. Não tem nenhum intermediário e nenhuma taxa. Como o site não tem acesso ao banco, cada Pix fica **pendente** até os noivos clicarem em “recebi o pix”.
 
@@ -29,8 +29,10 @@ Se o banco já estava no ar antes dessa versão, rode de novo o `supabase/schema
 
 ## Arquivos
 
-- `index.html`, `assets/lista.*`: site dos convidados
-- `painel/index.html`, `assets/painel.*`: painel dos noivos
+- `index.html`: site do casamento (login, planejamento e aba presentes)
+- `assets/presentes.js`, `assets/presentes.css`: aba presentes
+- `lista/index.html`, `assets/lista.*`: site dos convidados
+- `painel/index.html`: endereço antigo, redireciona pro site
 - `assets/pix.js`: gera o Pix copia e cola e o QR code
 - `assets/config.js`: endereço e chave pública do Supabase
 - `assets/tema.js`: paletas, fontes e cálculo dos tons da aparência

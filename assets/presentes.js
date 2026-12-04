@@ -1,4 +1,5 @@
-import { sb, SUPABASE_URL } from './config.js';
+// Área de presentes dentro do site do casamento (aba “presentes”).
+import { sb } from './config.js';
 import { esc, num, brl, safeUrl, dataLonga, diasAte, quando, toast, copiar, modal, msgErro } from './comum.js';
 import { pixCopiaECola, normalizarChave, validarChave, qrSvg } from './pix.js';
 import { PADRAO, PALETAS, FONTES_TITULO, FONTES_TEXTO, normalizar, aplicarTema, carregarFontes, contraste } from './tema.js';
@@ -23,38 +24,65 @@ const IC = {
   foto: sv('<rect x="3" y="5" width="18" height="14" rx="2"/><circle cx="9" cy="10" r="2"/><path d="m21 16-5-5-8 8"/>'),
 };
 
-const NAV = [['inicio', 'início'], ['presentes', 'presentes'], ['movimentacoes', 'quem deu o quê'], ['presencas', 'presenças'], ['evento', 'evento e lista'], ['aparencia', 'aparência']];
+const NAV = [['inicio', 'resumo'], ['presentes', 'presentes'], ['movimentacoes', 'quem deu o quê'], ['presencas', 'presenças'], ['evento', 'evento e lista'], ['aparencia', 'aparência']];
 const TIPOS_LISTA = ['chá de panela', 'chá de casa nova', 'chá bar', 'casamento', 'noivado', 'aniversário', 'outro'];
 const CATS = ['cozinha', 'sala', 'quarto', 'banheiro', 'lavanderia', 'decoração', 'eletros', 'mesa posta', 'lua de mel', 'outros'];
 const TIPO_PRES = { livre: 'presente livre', link: 'link de loja', vaquinha: 'vaquinha' };
 
 /* ---------- estado ---------- */
-const root = document.getElementById('app');
+let root = null, opcoes = {};
 let sess = null, LISTAS = [], L = null, PRES = [], RES = [], PRS = [];
-let rota = 'inicio', busca = '', fMov = 'todos', fPres = 'todos', menuAberto = false;
+let rota = 'inicio', busca = '', fMov = 'todos', fPres = 'todos', carregado = false, carregando = null;
 const guardar = (k, v) => { try { localStorage.setItem(k, v); } catch (e) {} };
 const ler = k => { try { return localStorage.getItem(k); } catch (e) { return null; } };
 
-const urlLista = l => new URL('../lista/?l=' + encodeURIComponent(l.slug), location.href).href;
+const urlLista = l => new URL('lista/?l=' + encodeURIComponent(l.slug), location.href.split('#')[0]).href;
 const ini = n => String(n || '?').trim().split(/\s+/).slice(0, 2).map(p => p[0]).join('').toUpperCase();
 const nomePres = id => (PRES.find(p => p.id === id) || {}).nome || 'presente removido';
 const slugify = t => String(t).normalize('NFD').replace(/[̀-ͯ]/g, '').toLowerCase().replace(/&/g, 'e').replace(/[^a-z0-9]+/g, '-').replace(/^-|-$/g, '').slice(0, 40);
 const tot = (arr, f) => arr.filter(f).reduce((a, r) => a + (Number(r.valor) || 0), 0);
 
 /* ---------- início ---------- */
+const sub = () => { const r = (location.hash.split('/')[1] || 'inicio'); return NAV.some(n => n[0] === r) ? r : 'inicio'; };
+const vivo = () => root && root.isConnected;
+const go = k => '#presentes' + (k && k !== 'inicio' ? '/' + k : '');
+
+// chamado pelo site sempre que a aba “presentes” é desenhada
+export function montar(el, op = {}) {
+  root = el; opcoes = op; rota = sub();
+  if (carregado) return desenhar();
+  root.innerHTML = '<div class="carregando">carregando a lista de presentes…</div>';
+  if (!carregando) carregando = boot().finally(() => { carregando = null; });
+}
+export function definirSessao(s) {
+  if ((s?.user?.id || null) !== (sess?.user?.id || null)) { LISTAS = []; L = null; PRES = []; RES = []; PRS = []; carregado = false; }
+  sess = s;
+}
 async function boot() {
-  root.innerHTML = '<div class="carregando">carregando…</div>';
-  if (!sess) return telaEntrar();
   const { data, error } = await sb.from('listas').select('*').order('criada_em');
-  if (error) return telaErro(error);
+  if (error) { carregado = false; if (vivo()) telaErro(error); return; }
   LISTAS = data || [];
-  if (!LISTAS.length) return telaCriar(true);
+  if (!LISTAS.length) { carregado = false; if (vivo()) telaCriar(); return; }
   L = LISTAS.find(l => l.id === ler('listaAtual')) || LISTAS[0];
   await carregar();
-  rota = (location.hash || '#inicio').slice(1);
-  if (!NAV.some(n => n[0] === rota)) rota = 'inicio';
-  desenhar();
+  carregado = true;
+  if (vivo()) { rota = sub(); desenhar(); }
 }
+
+// números que aparecem no topo da página
+const st = (v, l) => `<div class="stat"><b>${v}</b><span class="mono">${l}</span></div>`;
+export function stats() {
+  if (!L) return '';
+  const itens = PRES.filter(p => p.tipo !== 'vaquinha' && p.ativo);
+  const totalU = itens.reduce((a, p) => a + p.quantidade, 0);
+  const escolh = RES.filter(r => r.status !== 'cancelado' && itens.some(p => p.id === r.presente_id)).length;
+  const pessoas = PRS.filter(p => p.vai).reduce((a, p) => a + p.pessoas, 0);
+  return st(brl(tot(RES, r => r.status === 'confirmado' && r.metodo === 'pix')), 'recebido no pix')
+    + st(brl(tot(RES, r => r.status === 'pendente')), 'pix pra conferir')
+    + st(escolh + ' / ' + totalU, 'presentes escolhidos')
+    + st(pessoas, 'presenças confirmadas');
+}
+function atualizarStats() { const e = document.getElementById('stats'); if (e) e.innerHTML = stats(); }
 
 async function carregar() {
   const [p, r, s] = await Promise.all([
@@ -68,36 +96,7 @@ async function carregar() {
 }
 
 function telaErro(e) {
-  root.innerHTML = `<div class="login"><div class="vazio" style="max-width:520px"><h3 style="margin-bottom:8px">Não consegui falar com o banco de dados</h3><p>${esc(msgErro(e))}</p><p class="nota" style="margin-top:10px">Se for a primeira vez, confira se o arquivo <b>supabase/schema.sql</b> já foi rodado no Supabase.</p><button class="btn" style="margin-top:16px" data-a="recarregar">tentar de novo</button></div></div>`;
-}
-
-/* ---------- entrar / criar conta ---------- */
-function telaEntrar(modo = 'entrar') {
-  const criar = modo === 'criar';
-  root.innerHTML = `<div class="login"><div class="box">
-    <div class="arte"><div><h1>Sua lista,<br>do seu jeito.</h1></div>
-      <p>Presentes, vaquinhas, Pix sem taxa e confirmações de presença num lugar só.</p></div>
-    <form id="fl" autocomplete="on">
-      <h2>${criar ? 'Criar conta' : 'Entrar'}</h2>
-      <label class="f">e-mail<input type="email" name="email" required autocomplete="email"></label>
-      <label class="f">senha<input type="password" name="senha" required minlength="6" autocomplete="${criar ? 'new-password' : 'current-password'}"></label>
-      <p class="erro" id="err" hidden></p>
-      <button class="btn" type="submit" style="justify-content:center">${criar ? 'criar conta' : 'entrar'}</button>
-      ${criar ? '' : '<button type="button" class="nota" data-a="esqueci" style="text-align:center">esqueci minha senha</button>'}
-      <p class="troca">${criar ? 'já tem conta? <button type="button" data-a="modo-entrar">entrar</button>' : 'primeira vez? <button type="button" data-a="modo-criar">criar conta</button>'}</p>
-    </form></div></div>`;
-  const f = document.getElementById('fl'), err = document.getElementById('err');
-  f.onsubmit = async e => {
-    e.preventDefault(); err.hidden = true;
-    const btn = f.querySelector('[type=submit]'); btn.disabled = true;
-    const email = f.email.value.trim(), password = f.senha.value;
-    const r = criar
-      ? await sb.auth.signUp({ email, password, options: { emailRedirectTo: location.origin + location.pathname } })
-      : await sb.auth.signInWithPassword({ email, password });
-    btn.disabled = false;
-    if (r.error) { err.textContent = msgErro(r.error); err.hidden = false; return; }
-    if (criar && !r.data.session) { err.style.color = 'var(--okt)'; err.textContent = 'conta criada! enviamos um link pro seu e-mail. clique nele e depois entre aqui.'; err.hidden = false; }
-  };
+  root.innerHTML = `<div class="bloco" style="max-width:620px"><h3>Não consegui falar com o banco de dados</h3><p>${esc(msgErro(e))}</p><p class="nota" style="margin-top:10px">Se for a primeira vez, confira se o arquivo <b>supabase/schema.sql</b> já foi rodado no Supabase.</p><button class="btn" style="margin-top:16px" data-a="recarregar">tentar de novo</button></div>`;
 }
 
 /* ---------- primeira lista ---------- */
@@ -105,11 +104,11 @@ function formLista(primeira) {
   return `<h3>${primeira ? 'Vamos criar a sua lista' : 'Nova lista'}</h3>
    <p class="nota" style="margin:6px 0 16px">Dá pra mudar tudo isso depois, em “evento e lista”.</p>
    <form id="fc" class="form">
-    <label class="f">tipo de lista<select name="tipo">${TIPOS_LISTA.map(t => `<option>${t}</option>`).join('')}</select></label>
-    <label class="f">nome do casal<input name="casal" placeholder="como vai aparecer na lista" required></label>
-    <label class="f">data do evento<input type="date" name="data"></label>
+    <label class="f">tipo de lista<select name="tipo">${TIPOS_LISTA.map(t => `<option ${t === 'casamento' ? 'selected' : ''}>${t}</option>`).join('')}</select></label>
+    <label class="f">nome do casal<input name="casal" value="${esc(primeira ? opcoes.casal || '' : '')}" placeholder="como vai aparecer na lista" required></label>
+    <label class="f">data do evento<input type="date" name="data" value="${esc(primeira ? opcoes.data || '' : '')}"></label>
     <label class="f">horário<input name="hora" placeholder="15h"></label>
-    <div class="macts tudo">${primeira ? '<button type="button" class="btn claro" data-a="sair">sair</button>' : '<button type="button" class="btn claro" data-fechar>cancelar</button>'}<button class="btn" type="submit">criar lista</button></div>
+    <div class="macts tudo">${primeira ? '' : '<button type="button" class="btn claro" data-fechar>cancelar</button>'}<button class="btn" type="submit">criar lista</button></div>
    </form>`;
 }
 async function criarLista(f) {
@@ -121,30 +120,23 @@ async function criarLista(f) {
   return data;
 }
 function telaCriar() {
-  root.innerHTML = `<div class="login"><div class="bloco" style="width:min(620px,100%)">${formLista(true)}</div></div>`;
-  document.getElementById('fc').onsubmit = async e => { e.preventDefault(); if (await criarLista(e.target)) { location.hash = '#evento'; boot(); } };
+  root.innerHTML = `<div class="bloco" style="max-width:680px">${formLista(true)}</div>`;
+  document.getElementById('fc').onsubmit = async e => { e.preventDefault(); if (await criarLista(e.target)) { location.hash = go('evento'); boot(); } };
 }
 
 /* ---------- moldura ---------- */
 function desenhar() {
+  if (!vivo()) return;
   const pend = RES.filter(r => r.status === 'pendente').length;
-  root.innerHTML = `<div class="app">
-   <nav class="side" aria-label="menu">
-    <div class="mono" title="${esc(L.casal)}">${esc(ini(L.casal.replace(/&|e /g, ' ')) || 'L')}</div><div class="marca-side"><b>${esc(L.casal)}</b><small>painel dos noivos</small></div><span class="grupo">menu</span>
-    ${NAV.map(([k, t]) => `<a href="#${k}" class="${k === rota ? 'on' : ''}" aria-label="${t}">${IC[k]}<span class="tip">${t}${k === 'movimentacoes' && pend ? ` · ${pend} pix pra conferir` : ''}</span></a>`).join('')}
-    <a href="${esc(urlLista(L))}" target="_blank" rel="noopener" aria-label="ver a lista">${IC.abrir}<span class="tip">ver a lista como convidado</span></a>
-    <button class="fim" data-a="sair" aria-label="sair">${IC.sair}<span class="tip">sair</span></button>
-   </nav>
-   <main>
-    <div class="top">
-     <div class="ola"><div class="av">${esc(ini(L.casal.replace(/&|e /g, ' ')))}</div><div><h1>Olá, ${esc(L.casal || 'noivos')}</h1><p>${esc(subtitulo())}</p></div></div>
+  root.innerHTML = `<div class="pzbar">
+    <nav class="subnav" aria-label="lista de presentes">${NAV.map(([k, t]) => `<a href="${go(k)}" class="${k === rota ? 'on' : ''}">${t}${k === 'movimentacoes' && pend ? ` <span class="nb">${pend}</span>` : ''}</a>`).join('')}</nav>
+    <div class="pzferr">
      <label class="busca">${IC.busca}<input id="busca" placeholder="buscar convidado ou presente…" value="${esc(busca)}"></label>
-     <div class="conta"><button data-a="menu"><i>${esc(ini(sess.user.email))}</i>minha conta ▾</button>
-      ${menuAberto ? `<div class="menu">${LISTAS.map(l => `<button data-a="trocar" data-id="${l.id}" class="${l.id === L.id ? 'on' : ''}">${esc(l.tipo)} · ${esc(l.casal)}</button>`).join('')}<button data-a="nova-lista">+ nova lista</button><hr><button disabled class="nota">${esc(sess.user.email)}</button><button data-a="sair">sair</button></div>` : ''}
-     </div>
-    </div>
-    <div id="pg">${PAG[rota]()}</div>
-   </main></div>`;
+     ${LISTAS.length > 1 ? `<select id="trocaLista" class="fi">${LISTAS.map(l => `<option value="${l.id}" ${l.id === L.id ? 'selected' : ''}>${esc(l.tipo)} · ${esc(l.casal)}</option>`).join('')}</select>` : ''}
+     <a class="btn claro" href="${esc(urlLista(L))}" target="_blank" rel="noopener">${IC.abrir} ver como convidado</a>
+    </div></div>
+   <div id="pg">${PAG[rota]()}</div>`;
+  atualizarStats();
   if (rota === 'aparencia') montarAparencia();
 }
 function subtitulo() {
@@ -189,30 +181,30 @@ PAG.inicio = () => {
   const vaqs = PRES.filter(p => p.tipo === 'vaquinha');
   const pessoas = PRS.filter(p => p.vai).reduce((a, p) => a + p.pessoas, 0);
   return `<div class="grid"><div>
-   <div class="sec"><h2>Arrecadação</h2><a href="#movimentacoes">ver tudo</a></div>
+   <div class="sec"><h2>Arrecadação</h2><a href="#presentes/movimentacoes">ver tudo</a></div>
    <div class="cards">
     <div class="cartao escuro"><span class="rot">recebido via Pix · confirmado</span><span class="val">${brl(conf)}</span><div class="pe"><span>${nConf} ${nConf === 1 ? 'contribuição' : 'contribuições'}</span><span>${esc(L.tipo)}</span></div></div>
-    <div class="cartao claro"><span class="rot muted">Pix aguardando você conferir</span><span class="val">${brl(pend)}</span><div class="pe"><span class="muted">${nPend} ${nPend === 1 ? 'pix pendente' : 'pix pendentes'}</span>${nPend ? '<a class="btn peq" href="#movimentacoes" data-a="ver-pend">conferir</a>' : ''}</div></div>
+    <div class="cartao claro"><span class="rot muted">Pix aguardando você conferir</span><span class="val">${brl(pend)}</span><div class="pe"><span class="muted">${nPend} ${nPend === 1 ? 'pix pendente' : 'pix pendentes'}</span>${nPend ? '<a class="btn peq" href="#presentes/movimentacoes" data-a="ver-pend">conferir</a>' : ''}</div></div>
    </div>
    <div class="acoes">
     <button class="acao dest" data-a="novo-presente"><i>${IC.mais}</i>novo presente</button>
     <button class="acao" data-a="copiar-link"><i>${IC.copiar}</i>copiar link</button>
     <a class="acao" href="${esc(urlLista(L))}" target="_blank" rel="noopener"><i>${IC.abrir}</i>abrir a lista</a>
-    <a class="acao" href="#evento"><i>${IC.evento}</i>evento</a>
+    <a class="acao" href="#presentes/evento"><i>${IC.evento}</i>evento</a>
    </div>
-   <div class="sec"><h2>Últimas movimentações</h2><a href="#movimentacoes">ver todas</a></div>
+   <div class="sec"><h2>Últimas movimentações</h2><a href="#presentes/movimentacoes">ver todas</a></div>
    <div class="cab mov"><span>quem</span><span class="c2">presente</span><span class="c3">quando</span><span>situação</span><span style="text-align:right">valor</span></div>
    ${ult.map(r => linhaMov(r)).join('') || `<div class="vazio">${busca ? 'nada encontrado.' : 'ainda ninguém escolheu presente. quando alguém escolher, aparece aqui.'}</div>`}
   </div>
   <aside class="lado">
    <h2>Presentes</h2>
-   <div class="donut"><svg width="190" height="190" viewBox="0 0 190 190"><circle cx="95" cy="95" r="70" fill="none" stroke="#f0e4da" stroke-width="22"/><circle cx="95" cy="95" r="70" fill="none" stroke="#3b2417" stroke-width="22" stroke-linecap="round" stroke-dasharray="${(C * frac).toFixed(1)} ${C.toFixed(1)}" transform="rotate(-90 95 95)" ${frac ? '' : 'opacity="0"'}/></svg>
+   <div class="donut"><svg width="190" height="190" viewBox="0 0 190 190"><circle cx="95" cy="95" r="70" fill="none" stroke="#e8e6e1" stroke-width="22"/><circle cx="95" cy="95" r="70" fill="none" stroke="#3a2720" stroke-width="22" stroke-linecap="round" stroke-dasharray="${(C * frac).toFixed(1)} ${C.toFixed(1)}" transform="rotate(-90 95 95)" ${frac ? '' : 'opacity="0"'}/></svg>
     <div class="meio"><small>escolhidos</small><b>${escolh}/${totalU}</b></div></div>
-   <div class="leg"><span><i style="background:#3b2417"></i>já escolhidos</span><span><i style="background:#f0e4da"></i>disponíveis</span></div>
+   <div class="leg"><span><i style="background:#3a2720"></i>já escolhidos</span><span><i style="background:#e8e6e1"></i>disponíveis</span></div>
    <h2 style="font-size:20px">Vaquinhas</h2>
    ${vaqs.map(p => { const c = tot(RES, r => r.presente_id === p.id && r.status === 'confirmado'), pe = tot(RES, r => r.presente_id === p.id && r.status === 'pendente'), t = Number(p.valor) || 1;
      return `<div class="vaq"><div class="ic">${safeUrl(p.foto_url) ? `<img src="${esc(p.foto_url)}" alt="">` : IC.pix}</div><div class="tx"><b>${esc(p.nome)}</b><small>${brl(c)} de ${brl(p.valor)}</small><div class="barra"><i style="width:${Math.min(100, c / t * 100)}%"></i><i class="p" style="width:${Math.min(100 - Math.min(100, c / t * 100), pe / t * 100)}%"></i></div></div><span class="pc">${Math.round(c / t * 100)}%</span></div>`; }).join('') || '<p class="nota" style="padding:10px 0">nenhuma vaquinha ainda.</p>'}
-   <div class="vaq" style="margin-top:8px;border-top:1px solid var(--line);padding-top:16px"><div class="ic esc">${IC.presencas}</div><div class="tx"><b>${pessoas} ${pessoas === 1 ? 'pessoa confirmada' : 'pessoas confirmadas'}</b><small>${PRS.filter(p => !p.vai).length} não vão poder ir</small></div><a class="btn peq claro" href="#presencas">ver</a></div>
+   <div class="vaq" style="margin-top:8px;border-top:1px solid var(--line);padding-top:16px"><div class="ic esc">${IC.presencas}</div><div class="tx"><b>${pessoas} ${pessoas === 1 ? 'pessoa confirmada' : 'pessoas confirmadas'}</b><small>${PRS.filter(p => !p.vai).length} não vão poder ir</small></div><a class="btn peq claro" href="#presentes/presencas">ver</a></div>
   </aside></div>`;
 };
 
@@ -287,7 +279,8 @@ PAG.evento = () => `<div class="titulo"><div><h2>Evento e lista</h2><p>Tudo o qu
   </div></div>
   <div class="macts" style="position:sticky;bottom:10px"><button class="btn" type="submit">${IC.check} salvar</button></div>
   </form>
-  <div class="bloco" style="margin-top:26px"><h3>Apagar esta lista</h3><p>Apaga a lista, os presentes, as movimentações e as presenças. Não dá pra desfazer.</p><button class="btn perigo" data-a="del-lista">apagar lista</button></div>`;
+  <div class="bloco" style="margin-top:26px"><h3>Apagar esta lista</h3><p>Apaga a lista, os presentes, as movimentações e as presenças. Não dá pra desfazer.</p><button class="btn perigo" data-a="del-lista">apagar lista</button></div>
+  <div class="bloco"><h3>Outra lista</h3><p>Quer fazer também um chá de panela ou chá bar? Cada lista tem o seu link.</p><button class="btn claro" data-a="nova-lista">${IC.mais} nova lista</button></div>`;
 
 /* ---------- aparência: cores e fontes do site dos convidados ---------- */
 let TEMA = null; // rascunho enquanto a pessoa mexe; só vai pro banco ao salvar
@@ -439,20 +432,13 @@ async function recarregar() { await carregar(); desenhar(); }
 /* ---------- cliques ---------- */
 const confirmar2 = (btn, txt = 'certeza?') => { if (btn.dataset.ok) return true; btn.dataset.ok = 1; const o = btn.textContent; btn.textContent = txt; setTimeout(() => { if (btn.isConnected) { delete btn.dataset.ok; btn.textContent = o; } }, 3000); return false; };
 
-root.addEventListener('click', async e => {
-  const b = e.target.closest('[data-a]'); if (!b) { if (menuAberto && !e.target.closest('.conta')) { menuAberto = false; desenhar(); } return; }
+const dentro = e => root && e.target.closest && e.target.closest('.pz') === root;
+document.addEventListener('click', async e => {
+  if (!dentro(e)) return;
+  const b = e.target.closest('[data-a]'); if (!b) return;
   const a = b.dataset.a, id = b.dataset.id;
-  if (a === 'recarregar') return boot();
-  if (a === 'modo-criar') return telaEntrar('criar');
-  if (a === 'modo-entrar') return telaEntrar('entrar');
-  if (a === 'esqueci') {
-    const email = document.querySelector('#fl [name=email]').value.trim();
-    if (!email) { toast('escreva seu e-mail primeiro'); return; }
-    const { error } = await sb.auth.resetPasswordForEmail(email, { redirectTo: location.origin + location.pathname });
-    toast(error ? msgErro(error) : 'enviamos um link pra você criar uma senha nova'); return;
-  }
+  if (a === 'recarregar') { root.innerHTML = '<div class="carregando">carregando…</div>'; return boot(); }
   if (a === 'sair') { await sb.auth.signOut(); return; }
-  if (a === 'menu') { menuAberto = !menuAberto; return desenhar(); }
   if (a === 'tema-paleta') { const pl = PALETAS.find(x => x.nome === id); if (pl) mudarTema({ principal: pl.principal, destaque: pl.destaque, fundo: pl.fundo }); return; }
   if (a === 'tema-ftitulo') return mudarTema({ fonte_titulo: id });
   if (a === 'tema-ftexto') return mudarTema({ fonte_texto: id });
@@ -464,8 +450,7 @@ root.addEventListener('click', async e => {
     L.tema = tema; LISTAS = LISTAS.map(l => l.id === L.id ? L : l);
     toast('aparência salva! os convidados já veem o novo visual'); return desenhar();
   }
-  if (a === 'trocar') { guardar('listaAtual', id); menuAberto = false; return boot(); }
-  if (a === 'nova-lista') { menuAberto = false; desenhar(); modal(formLista(false), { onOpen: (box, fechar) => box.querySelector('#fc').onsubmit = async ev => { ev.preventDefault(); if (await criarLista(ev.target)) { fechar(); location.hash = '#evento'; boot(); } } }); return; }
+  if (a === 'nova-lista') { modal(formLista(false), { onOpen: (box, fechar) => box.querySelector('#fc').onsubmit = async ev => { ev.preventDefault(); if (await criarLista(ev.target)) { fechar(); carregado = false; location.hash = go('evento'); boot(); } } }); return; }
   if (a === 'novo-presente') return abrirPresente(null);
   if (a === 'editar-presente') return abrirPresente(id);
   if (a === 'fpres') { fPres = b.dataset.v; return desenhar(); }
@@ -495,26 +480,30 @@ root.addEventListener('click', async e => {
     if (!confirmar2(b, 'clique de novo pra apagar tudo')) return;
     const { error } = await sb.from('listas').delete().eq('id', L.id);
     if (error) return toast(msgErro(error));
-    guardar('listaAtual', ''); toast('lista apagada'); location.hash = '#inicio'; return boot();
+    guardar('listaAtual', ''); toast('lista apagada'); carregado = false; location.hash = '#presentes'; return boot();
   }
 });
 
-root.addEventListener('input', e => {
+document.addEventListener('input', e => {
+  if (!dentro(e)) return;
   if (e.target.id === 'busca') {
     busca = e.target.value; const pos = e.target.selectionStart;
-    if (rota === 'evento') { rota = 'movimentacoes'; history.replaceState(null, '', '#movimentacoes'); }
+    if (rota === 'evento') { rota = 'movimentacoes'; history.replaceState(null, '', go('movimentacoes')); }
     desenhar(); const n = document.getElementById('busca'); n.focus(); n.setSelectionRange(pos, pos);
   }
 });
 
-root.addEventListener('input', e => {
+document.addEventListener('input', e => {
+  if (!dentro(e)) return;
   const k = e.target.dataset?.tema; if (!k) return;
   TEMA = { ...TEMA, [k]: e.target.value };
   e.target.closest('.cor').querySelector('code').textContent = e.target.value;
   aplicarTema(TEMA, document.getElementById('previa'));
 });
 
-root.addEventListener('change', async e => {
+document.addEventListener('change', async e => {
+  if (!dentro(e)) return;
+  if (e.target.id === 'trocaLista') { guardar('listaAtual', e.target.value); carregado = false; root.innerHTML = '<div class="carregando">carregando…</div>'; return boot(); }
   if (e.target.dataset?.tema) return desenhar();
   if (e.target.id === 'publicada') {
     const { error } = await sb.from('listas').update({ publicada: e.target.checked }).eq('id', L.id);
@@ -529,8 +518,8 @@ root.addEventListener('change', async e => {
   }
 });
 
-root.addEventListener('submit', async e => {
-  if (e.target.id !== 'fe') return;
+document.addEventListener('submit', async e => {
+  if (!dentro(e) || e.target.id !== 'fe') return;
   e.preventDefault();
   const f = e.target, d = {};
   ['tipo', 'casal', 'titulo', 'descricao', 'mensagem', 'slug', 'hora', 'local_nome', 'endereco', 'mapa_url', 'pix_tipo', 'pix_nome', 'pix_cidade'].forEach(k => d[k] = f[k].value.trim());
@@ -547,20 +536,9 @@ root.addEventListener('submit', async e => {
   toast('salvo!'); desenhar();
 });
 
-window.addEventListener('hashchange', () => {
-  if (!L) return;
-  const r = location.hash.slice(1);
-  if (NAV.some(n => n[0] === r)) { rota = r; menuAberto = false; desenhar(); window.scrollTo(0, 0); }
-});
-
 /* ---------- sessão ---------- */
-sb.auth.onAuthStateChange((ev, s) => {
-  const antes = sess?.user?.id; sess = s;
-  if (ev === 'PASSWORD_RECOVERY') {
-    modal(`<h3>Criar senha nova</h3><form id="fs" class="form" style="margin-top:14px"><label class="f tudo">nova senha<input type="password" name="s" minlength="6" required autocomplete="new-password"></label><div class="macts tudo"><button class="btn" type="submit">salvar senha</button></div></form>`,
-      { onOpen: (box, fechar) => box.querySelector('#fs').onsubmit = async ev2 => { ev2.preventDefault(); const { error } = await sb.auth.updateUser({ password: ev2.target.s.value }); if (error) return toast(msgErro(error)); fechar(); toast('senha atualizada'); } });
-  }
-  if (ev === 'INITIAL_SESSION' || (s?.user?.id || null) !== (antes || null)) boot();
-});
-
-window.__SUPABASE_URL = SUPABASE_URL;
+// trocar senha pelo link do e-mail: o site chama isto quando o Supabase avisa
+export function pedirSenhaNova() {
+  modal(`<h3>Criar senha nova</h3><form id="fs" class="form" style="margin-top:14px"><label class="f tudo">nova senha<input type="password" name="s" minlength="6" required autocomplete="new-password"></label><div class="macts tudo"><button class="btn" type="submit">salvar senha</button></div></form>`,
+    { onOpen: (box, fechar) => box.querySelector('#fs').onsubmit = async ev2 => { ev2.preventDefault(); const { error } = await sb.auth.updateUser({ password: ev2.target.s.value }); if (error) return toast(msgErro(error)); fechar(); toast('senha atualizada'); } });
+}
