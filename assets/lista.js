@@ -65,7 +65,7 @@ function desenhar() {
    <div class="infos" ${l.descricao ? '' : 'style="grid-column:1/-1;grid-template-columns:repeat(auto-fit,minmax(240px,1fr))"'}>
     <div class="info vidro"><i>${IC.data}</i><div><small>quando</small><b>${l.data_evento ? esc(dataLonga(l.data_evento)) : 'em breve'}</b></div></div>
     <div class="info vidro"><i>${IC.hora}</i><div><small>horário</small><b>${esc(l.hora) || 'em breve'}</b></div></div>
-    <div class="info vidro"><i>${IC.local}</i><div><small>onde</small><b>${esc(l.local_nome) || 'em breve'}</b>${l.endereco ? `<span class="end">${esc(l.endereco)}</span>` : ''}</div>${mapa ? `<a href="${esc(mapa)}" target="_blank" rel="noopener">como chegar</a>` : ''}</div>
+    <div class="info vidro"><i>${IC.local}</i><div><small>onde</small><b>${esc(l.local_nome) || 'em breve'}</b>${l.endereco ? `<span class="end">${esc(l.endereco)}</span>` : ''}${mapa ? `<a class="chegar" href="${esc(mapa)}" target="_blank" rel="noopener">como chegar</a>` : ''}</div></div>
    </div>
   </div>
 

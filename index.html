@@ -44,7 +44,7 @@ nav.top .links a.on{background:#fff;color:var(--ink);box-shadow:0 1px 3px rgba(0
 .cover .of{font-family:"ISerif";font-style:italic;font-size:32px;color:var(--ink)}
 .cover h1{font-weight:400;font-size:84px;letter-spacing:9px;color:var(--ink);margin:4px 0 16px;line-height:1.05}
 .cover .date{display:inline-block;background:rgba(255,255,255,.5);border-radius:999px;padding:8px 16px;font-size:13px;font-weight:500;color:#4a463f}
-.pagehead{padding:26px 64px 40px;max-width:1500px;margin:0 auto}
+.pagehead{padding:40px 64px 40px;max-width:1500px;margin:0 auto}
 .pagehead h1{font-weight:400;font-size:50px;letter-spacing:7px;color:var(--ink);text-transform:uppercase;line-height:1.1}
 .pagehead .of{font-family:"ISerif";font-style:italic;font-size:24px;color:var(--ink);margin-bottom:4px}
 .stats{display:flex;gap:10px;margin-top:22px;flex-wrap:wrap}
@@ -163,12 +163,6 @@ textarea{resize:vertical;min-height:40px;line-height:1.4}
 .checks label{display:flex;align-items:center;gap:8px;cursor:pointer}
 .card .x{position:absolute;right:16px;top:28px}
 .colorline{display:flex;align-items:center;gap:12px;margin:6px 0 0 6px;color:var(--muted);font-size:12.5px}
-
-/* telas */
-.mural{display:grid;grid-template-columns:repeat(auto-fill,minmax(36px,1fr));gap:7px;margin-top:16px}
-.mural div{aspect-ratio:1;border:1.5px dashed #d6cfc4;border-radius:8px;display:flex;align-items:center;justify-content:center;font-size:10px;color:#b9b2a9}
-.mural div.p{border:none;color:rgba(255,255,255,.9)}
-.mural div.e{border-style:solid;border-color:#bdb5aa;color:var(--muted)}
 
 /* ajustes */
 .form{display:grid;grid-template-columns:repeat(2,minmax(0,380px));gap:12px 20px;margin-top:16px}
@@ -308,7 +302,7 @@ nav.top .links a.on{background:var(--cream);color:var(--choc);box-shadow:none}
 <header class="hero" id="hero">
  <svg class="tex" preserveAspectRatio="none" style="display:none"><filter id="linen"><feTurbulence type="fractalNoise" baseFrequency="0.9 0.06" numOctaves="2" seed="2" result="a"/><feTurbulence type="fractalNoise" baseFrequency="0.06 0.9" numOctaves="2" seed="5" result="b"/><feBlend in="a" in2="b" mode="multiply"/><feColorMatrix values="0 0 0 0 .45 0 0 0 0 .4 0 0 0 0 .33 0 0 0 .55 0"/></filter><rect width="100%" height="100%" filter="url(#linen)"/></svg>
  <div class="hero-in">
-  <nav class="top"><a class="brand" href="#inicio"><i></i>nosso casamento</a><div class="links" id="links"></div></nav>
+  <nav class="top"><div class="links" id="links"></div></nav>
   <div id="head"></div>
  </div>
 </header>
@@ -324,15 +318,16 @@ import * as PZ from './assets/presentes.js';
 /* ---------- dados ---------- */
 const uid=()=>Math.random().toString(36).slice(2,10);
 const seed=()=>({
- config:{noiva:'',noivo:'',data:'',local:'',metaConvidados:150,metaTelas:0,orcamentoTotal:0,reservaPct:10},
+ config:{noiva:'',noivo:'',data:'',local:'',metaConvidados:150,orcamentoTotal:0,reservaPct:10},
  convidados:[],madrinhas:[],padrinhos:[],
  orcamento:['Local','Buffet','Bebidas','Decoração e flores','Fotografia','Filmagem','Música / DJ','Bolo e doces','Vestido','Traje do noivo','Beleza (cabelo e make)','Celebrante','Convites e papelaria','Lembrancinhas','Documentação / cartório'].map(c=>({id:uid(),categoria:c,item:'',previsto:'',fechado:'',pago:'',vencimento:'',notas:''})),
- fornecedores:[],telas:[],tarefas:[],roteiro:[],planob:[],ideias:[],mesas:[],mesasOk:true
+ fornecedores:[],tarefas:[],roteiro:[],planob:[],ideias:[],mesas:[],mesasOk:true
 });
 let S=seed(),sess=null,saveOk=true,salvando=null,pendente=false;
 const base=seed();
 const cacheKey=()=>'planejamento-'+(sess?sess.user.id:'');
 function migrate(){
+ (S.padrinhos||[]).forEach(p=>{if(p.cor===undefined){p.cor='#8aa6b8';p.usar=p.usar||'';p.evitar=p.evitar||'';p.caixa=p.caixa||'';p.carta=!!p.carta;p.caixaPronta=!!p.caixaPronta;p.pedido=p.status==='convidado'||p.status==='aceitou'}});
  if(!S.mesas)S.mesas=[];
  if(!S.mesasOk){const by={};S.mesas.forEach(m=>by[m.nome]=m);
   S.convidados.forEach(c=>{const n=String(c.mesa||'').trim();if(!n||c.mesaId)return;if(!by[n]){by[n]={id:uid(),nome:n,lugares:0,obs:''};S.mesas.push(by[n])}c.mesaId=by[n].id});
@@ -375,7 +370,6 @@ function countdown(){
  if(days>60)return dt+' · faltam '+Math.round(days/30.4)+' meses';
  return dt+' · faltam '+days+' dias';
 }
-const STATUS_TELA=['ideia','esboço','pintando','pronta'];
 
 /* ---------- campos ---------- */
 function field(list,id,c,val){
@@ -400,12 +394,11 @@ const lin=(n,a)=>a.length?a.slice(0,n):[];
 /* ---------- páginas ---------- */
 const P={};
 P.inicio={nav:'início',
- head:()=>(S.config.noiva||S.config.noivo)?`<div class="cover"><p class="of">o casamento de</p><h1>${esc(S.config.noiva).toUpperCase()} &amp; ${esc(S.config.noivo).toUpperCase()}</h1><p class="date">${esc(countdown())}${S.config.local?' · '+esc(S.config.local):''}</p></div>`
-  :`<div class="cover"><p class="of">o casamento de</p><form id="fnomes"><div class="nomes"><input name="noiva" placeholder="ela" autocomplete="off" required><span>&amp;</span><input name="noivo" placeholder="ele" autocomplete="off" required></div><label class="data">a data, se já tiver <input type="date" name="data"></label><button class="btn">começar ♡</button></form></div>`,
+ head:()=>(S.config.noiva||S.config.noivo)?`<div class="cover"><h1>${esc(S.config.noiva).toUpperCase()} &amp; ${esc(S.config.noivo).toUpperCase()}</h1><p class="date">${esc(countdown())}${S.config.local?' · '+esc(S.config.local):''}</p></div>`
+  :`<div class="cover"><form id="fnomes"><div class="nomes"><input name="noiva" placeholder="ela" autocomplete="off" required><span>&amp;</span><input name="noivo" placeholder="ele" autocomplete="off" required></div><label class="data">a data, se já tiver <input type="date" name="data"></label><button class="btn">começar ♡</button></form></div>`,
  body(){
-  if(!S.config.noiva&&!S.config.noivo)return`<div class="panel" style="text-align:center;padding:40px"><h2>Bem-vindos ♡</h2><p class="note">escrevam os nomes de vocês aí em cima pra começar. depois, cada aba do menu é uma parte do casamento: convidados, mesas, madrinhas, presentes, orçamento e o que mais precisar.</p></div>`;
+  if(!S.config.noiva&&!S.config.noivo)return`<div class="panel" style="text-align:center;padding:40px"><h2>Bem-vindos ♡</h2><p class="note">escrevam os nomes de vocês aí em cima pra começar. depois, cada aba do menu é uma parte do casamento: convidados, mesas, madrinhas e padrinhos, presentes, orçamento e o que mais precisar.</p></div>`;
   const C=S.convidados,conf=C.filter(c=>c.presenca==='confirmado').length;
-  const prontas=S.telas.filter(t=>t.statusTela==='pronta'||t.status==='pronta').length;
   const prev=sum(S.orcamento,'previsto'),fech=sum(S.orcamento,'fechado'),pago=sum(S.orcamento,'pago');
   const prox=S.tarefas.filter(t=>!t.feito).sort((a,b)=>(a.quando||'9').localeCompare(b.quando||'9')).slice(0,5);
   const forn=S.fornecedores,fechados=forn.filter(f=>f.status==='fechado').length;
@@ -416,17 +409,10 @@ P.inicio={nav:'início',
    <div class="r"><span>confirmados</span><span>${conf}</span></div>
    <div class="r"><span>convites entregues</span><span>${C.filter(c=>c.convite).length}</span></div></div>
    <div class="bar"><i style="width:${Math.min(100,C.length/Math.max(1,S.config.metaConvidados)*100)}%"></i></div>
-   <a class="more mono" href="#convidados">abrir lista</a></div>
-  <div class="panel"><h2>Madrinhas</h2><p class="lbl mono">cada uma na sua cor</p><div class="rows">
-   ${S.madrinhas.map(m=>`<div class="r"><span><i class="chip" style="background:${esc(m.cor)}"></i>${esc(low(m.nome))}</span><span>${esc(m.statusTela)}</span></div>`).join('')||'<p class="empty">nenhuma ainda</p>'}</div>
+   <a class="more mono" href="#convidados">abrir convidados</a></div>
+  <div class="panel"><h2>M&amp;P</h2><p class="lbl mono">madrinhas e padrinhos</p><div class="rows">
+   ${[...S.madrinhas,...S.padrinhos].map(m=>`<div class="r"><span><i class="chip" style="background:${esc(m.cor||'#cfc6b8')}"></i>${esc(low(m.nome))||'sem nome'}</span><span>${m.pedido?'já sabe':'ainda não sabe'}</span></div>`).join('')||'<p class="empty">ninguém ainda</p>'}</div>
    <a class="more mono" href="#madrinhas">ver fichas</a></div>
-  <div class="panel"><h2>Telas</h2><p class="lbl mono">a lembrancinha</p><div class="rows">
-   <div class="r"><span>prontas</span><span>${prontas}</span></div>
-   <div class="r"><span>em andamento</span><span>${S.telas.length-prontas}</span></div>
-   <div class="r"><span>meta</span><span>${S.config.metaTelas}</span></div>
-   <div class="r"><span>faltam</span><span>${Math.max(0,S.config.metaTelas-prontas)}</span></div></div>
-   <div class="bar"><i style="width:${prontas/Math.max(1,S.config.metaTelas)*100}%"></i></div>
-   <a class="more mono" href="#telas">ver mural</a></div>
   <div class="panel"><h2>Orçamento</h2><p class="lbl mono">previsto · fechado · pago</p><div class="rows">
    <div class="r"><span>teto</span><span>${S.config.orcamentoTotal?brl(S.config.orcamentoTotal):'a definir'}</span></div>
    <div class="r"><span>previsto</span><span>${brl(prev)}</span></div>
@@ -434,22 +420,22 @@ P.inicio={nav:'início',
    <div class="r"><span>pago</span><span>${brl(pago)}</span></div></div>
    <div class="bar"><i style="width:${fech?pago/fech*100:0}%"></i></div>
    <a class="more mono" href="#orcamento">abrir orçamento</a></div>
-  </div>
-  <div class="grid2">
-   <div class="panel"><h2>Próximos passos</h2><p class="lbl mono">cronograma</p>
-    ${prox.length?`<div class="tw"><table><tr><th style="width:110px">quando</th><th>o quê</th><th>notas</th></tr>${prox.map(t=>`<tr><td class="mono" style="font-size:12.5px;letter-spacing:.5px;padding:11px 10px 11px 0">${mes(t.quando)}</td><td style="padding:11px 10px 11px 0">${esc(t.oque)}</td><td style="color:var(--muted)">${esc(t.notas)}</td></tr>`).join('')}</table></div>`:'<p class="empty">tudo em dia ♡</p>'}
-    <a class="more mono" href="#cronograma">cronograma completo</a></div>
-   <div class="panel"><h2>Fornecedores</h2><p class="lbl mono">quem já está com a gente</p><div class="rows">
+  <div class="panel"><h2>Fornecedores</h2><p class="lbl mono">quem já está com a gente</p><div class="rows">
     <div class="r"><span>fechados</span><span>${fechados}</span></div>
     <div class="r"><span>em cotação</span><span>${forn.filter(f=>f.status==='cotando').length}</span></div>
     <div class="r"><span>sinal pago</span><span>${forn.filter(f=>f.sinal).length}</span></div></div>
     <a class="more mono" href="#fornecedores">ver fornecedores</a></div>
   </div>
-  <div class="grid2"><div class="panel"><h2>Lista de presentes</h2><p class="lbl mono">presentes, pix e presenças</p><p class="note">a lista que os convidados abrem tem um link só dela. ele fica na aba presentes, em “evento e lista”.</p><a class="more mono" href="#presentes">abrir lista de presentes</a></div></div>`;
+  <div class="grid2">
+   <div class="panel"><h2>Próximos passos</h2><p class="lbl mono">cronograma</p>
+    ${prox.length?`<div class="tw"><table><tr><th style="width:110px">quando</th><th>o quê</th><th>notas</th></tr>${prox.map(t=>`<tr><td class="mono" style="font-size:12.5px;letter-spacing:.5px;padding:11px 10px 11px 0">${mes(t.quando)}</td><td style="padding:11px 10px 11px 0">${esc(t.oque)}</td><td style="color:var(--muted)">${esc(t.notas)}</td></tr>`).join('')}</table></div>`:'<p class="empty">tudo em dia ♡</p>'}
+    <a class="more mono" href="#cronograma">cronograma completo</a></div>
+  <div class="panel"><h2>Lista de presentes</h2><p class="lbl mono">presentes, pix e presenças</p><p class="note">a lista que os convidados abrem tem um link só dela. ele fica na aba presentes, em “evento e lista”.</p><a class="more mono" href="#presentes">abrir lista de presentes</a></div>
+  </div>`;
  }
 };
 
-const pageHead=(of,title,stats)=>`<div class="pagehead"><p class="of">${of}</p><h1>${title}</h1><div class="stats" id="stats">${stats}</div></div>`;
+const pageHead=(of,title,stats)=>`<div class="pagehead"><h1>${title}</h1><div class="stats" id="stats">${stats}</div></div>`;
 const stat=(v,l)=>`<div class="stat"><b>${v}</b><span class="mono">${l}</span></div>`;
 
 const GRUPOS=['noivos','pais da noiva','pais do noivo','família da noiva','família do noivo','amigos da noiva','amigos do noivo','amigos do pai da noiva','amigos em comum','igreja','trabalho','outros'];
@@ -458,7 +444,7 @@ const BLANKF=()=>({q:'',grupo:'todos',lado:'todos',presenca:'todas',prio:'todas'
 let F=BLANKF();
 const ORD={manual:'minha ordem',az:'nome (a–z)',za:'nome (z–a)',grupo:'grupo',presenca:'presença',prioridade:'prioridade',mesa:'mesa'};
 const BADGE={confirmado:'ok',pendente:'wait','não vai':'no'};
-const CYC={presenca:['pendente','confirmado','não vai'],prioridade:['—','A','B','C'],grupo:GRUPOS,lado:['da noiva','do noivo','dos dois'],tipo:['adulto','criança'],statusTela:STATUS_TELA};
+const CYC={presenca:['pendente','confirmado','não vai'],prioridade:['—','A','B','C'],grupo:GRUPOS,lado:['da noiva','do noivo','dos dois'],tipo:['adulto','criança']};
 const LADO={'da noiva':'noiva','do noivo':'noivo','dos dois':'dois'};
 const mesaNome=c=>{const m=S.mesas.find(x=>x.id===c.mesaId);return m?m.nome:''};
 const opt=(arr,v)=>arr.map(o=>`<option value="${esc(o)}" ${o===v?'selected':''}>${esc(o)}</option>`).join('');
@@ -532,44 +518,42 @@ function openEdit(id){
   save();close();const keep=window.scrollY;render();window.scrollTo(0,id?keep:0);toast(id?'convidado atualizado':'convidado adicionado')};
 }
 
-const COLS_PAD=[{k:'nome',l:'nome',ph:'nome',w:'30%'},{k:'status',l:'convite',t:'sel',o:['a convidar','convidado','aceitou']},{k:'notas',l:'notas',ph:'presente, traje…'}];
-P.madrinhas={nav:'madrinhas',
- stats(){const M=S.madrinhas;return stat(M.length,'madrinhas')+stat(M.filter(m=>m.statusTela==='pronta').length+' / '+M.length,'telas prontas')+stat(M.filter(m=>m.carta).length+' / '+M.length,'cartas escritas')+stat(M.filter(m=>m.caixaPronta).length+' / '+M.length,'caixas prontas')+stat(S.padrinhos.length,'padrinhos')},
- head(){return pageHead('as minhas','Madrinhas',this.stats())},
+const MP={madrinhas:{um:'madrinha',uma:'uma madrinha',a:'a',titulo:'As madrinhas',vazio:'nenhuma madrinha ainda.',caixa:'hidratante, body splash…',cor:'#c9a28a'},
+ padrinhos:{um:'padrinho',uma:'um padrinho',a:'o',titulo:'Os padrinhos',vazio:'nenhum padrinho ainda.',caixa:'whisky, gravata…',cor:'#8aa6b8'}};
+P.madrinhas={nav:'M&P',
+ stats(){const T=[...S.madrinhas,...S.padrinhos];return stat(S.madrinhas.length,'madrinhas')+stat(S.padrinhos.length,'padrinhos')+stat(T.filter(m=>m.pedido).length+' / '+T.length,'já sabem')+stat(T.filter(m=>m.carta).length+' / '+T.length,'cartas escritas')+stat(T.filter(m=>m.caixaPronta).length+' / '+T.length,'caixas prontas')},
+ head(){return pageHead('','Madrinhas &amp; Padrinhos',this.stats())},
  body(){
-  const TB={ideia:'nil','esboço':'wait',pintando:'wait',pronta:'ok'};
-  const row=m=>`<tr class="click" data-open="${m.id}">
-   <td class="hd" style="width:30px"><span class="stripe" style="background:${esc(m.cor)}"></span></td>
-   <td class="nm"><b>${esc(m.nome)||'<span style="color:var(--muted)">sem nome</span>'}</b><small>${m.ideiaTela?esc(m.ideiaTela.length>70?m.ideiaTela.slice(0,70)+'…':m.ideiaTela):'ideia da tela ainda em aberto'}</small></td>
-   <td><span class="sw-dot" style="background:${esc(m.cor)}"></span></td>
-   <td><button class="bd ${TB[m.statusTela]||'nil'}" data-l="madrinhas" data-cyc="statusTela" data-id="${m.id}" title="clique pra mudar">tela: ${esc(m.statusTela)}</button></td>
-   <td><button class="bd ${m.carta?'ok':'nil'}" data-l="madrinhas" data-cyc="carta" data-id="${m.id}" title="clique pra mudar">${m.carta?'carta escrita':'carta a escrever'}</button></td>
-   <td><button class="bd ${m.caixaPronta?'ok':'nil'}" data-l="madrinhas" data-cyc="caixaPronta" data-id="${m.id}" title="clique pra mudar">${m.caixaPronta?'caixa pronta':'caixa a montar'}</button></td>
-   <td><button class="bd ${m.pedido?'ok':'wait'}" data-l="madrinhas" data-cyc="pedido" data-id="${m.id}" title="clique pra mudar">${m.pedido?'já sabe':'ainda não sabe'}</button></td>
-   <td class="act"><button class="btn sm ghost" data-open="${m.id}">abrir</button><button class="x" data-del="madrinhas" data-id="${m.id}">excluir</button></td></tr>`;
-  return`<div class="sechead"><div><h2>As madrinhas</h2><p class="lbl mono">clique numa madrinha pra abrir a ficha dela</p></div><button class="btn" data-open="">+ madrinha</button></div>
-  ${S.madrinhas.length?`<div class="tw"><table class="gt"><tr><th></th><th>madrinha</th><th>cor</th><th>tela</th><th>carta</th><th>caixa</th><th>pedido</th><th></th></tr>${S.madrinhas.map(row).join('')}</table></div>`:'<div class="tw"><p class="empty" style="padding:26px">nenhuma madrinha ainda.</p></div>'}
-  <div class="section"><div class="sechead"><div><h2>Padrinhos</h2><p class="lbl mono">escolhidos e presenteados pelo ${esc(low(S.config.noivo))}</p></div>${addBtn('padrinhos','padrinho')}</div>
-  ${table('padrinhos',COLS_PAD,S.padrinhos,{empty:'ainda sem padrinhos na lista.'})}</div>`;
+  const sec=L=>{const t=MP[L],rows=S[L];
+   const row=m=>`<tr class="click" data-open="${m.id}" data-lista="${L}">
+   <td class="hd" style="width:30px"><span class="stripe" style="background:${esc(m.cor||t.cor)}"></span></td>
+   <td class="nm"><b>${esc(m.nome)||'<span style="color:var(--muted)">sem nome</span>'}</b><small>${esc(m.notas&&m.notas.length>70?m.notas.slice(0,70)+'…':m.notas||'')}</small></td>
+   <td><span class="sw-dot" style="background:${esc(m.cor||t.cor)}"></span></td>
+   <td><button class="bd ${m.carta?'ok':'nil'}" data-l="${L}" data-cyc="carta" data-id="${m.id}" title="clique pra mudar">${m.carta?'carta escrita':'carta a escrever'}</button></td>
+   <td><button class="bd ${m.caixaPronta?'ok':'nil'}" data-l="${L}" data-cyc="caixaPronta" data-id="${m.id}" title="clique pra mudar">${m.caixaPronta?'caixa pronta':'caixa a montar'}</button></td>
+   <td><button class="bd ${m.pedido?'ok':'wait'}" data-l="${L}" data-cyc="pedido" data-id="${m.id}" title="clique pra mudar">${m.pedido?'já sabe':'ainda não sabe'}</button></td>
+   <td class="act"><button class="btn sm ghost" data-open="${m.id}" data-lista="${L}">abrir</button><button class="x" data-del="${L}" data-id="${m.id}">excluir</button></td></tr>`;
+   return`<div class="sechead"><div><h2>${t.titulo}</h2><p class="lbl mono">clique no nome pra abrir a ficha</p></div><button class="btn" data-open="" data-lista="${L}">+ ${t.um}</button></div>
+   ${rows.length?`<div class="tw"><table class="gt"><tr><th></th><th>${t.um}</th><th>cor</th><th>carta</th><th>caixa</th><th>pedido</th><th></th></tr>${rows.map(row).join('')}</table></div>`:`<div class="tw"><p class="empty" style="padding:26px">${t.vazio}</p></div>`}`};
+  return sec('madrinhas')+`<div class="section">${sec('padrinhos')}</div>`;
  }
 };
-function openMad(id){
- const m0=id?S.madrinhas.find(x=>x.id===id):{nome:'',cor:'#c9a28a',usar:'',evitar:'',ideiaTela:'',statusTela:'ideia',carta:false,caixa:'',caixaPronta:false,pedido:false,notas:''};
+function openMad(id,L='madrinhas'){
+ const t=MP[L]||MP.madrinhas;
+ const m0=id?S[L].find(x=>x.id===id):{nome:'',cor:t.cor,usar:'',evitar:'',carta:false,caixa:'',caixaPronta:false,pedido:false,notas:''};
  if(!m0)return;
  const box=document.getElementById('mdl');
- box.innerHTML=`<div class="mdl" id="mdlbg"><form class="box" id="mform"><div class="mhead"><span class="bigsw" id="bigsw" style="background:${esc(m0.cor)}"></span><h3>${id?esc(m0.nome)||'Madrinha':'Nova madrinha'}</h3></div>
+ box.innerHTML=`<div class="mdl" id="mdlbg"><form class="box" id="mform"><div class="mhead"><span class="bigsw" id="bigsw" style="background:${esc(m0.cor||t.cor)}"></span><h3>${id?esc(m0.nome)||t.um:'Nov'+t.a+' '+t.um}</h3></div>
   <div class="mgrid">
    <label>nome<input name="nome" value="${esc(m0.nome)}" required></label>
-   <label>a cor dela<input type="color" name="cor" value="${esc(m0.cor||'#c9a28a')}"></label>
+   <label>a cor ${t.a==='a'?'dela':'dele'}<input type="color" name="cor" value="${esc(m0.cor||t.cor)}"></label>
    <label>tons pra usar<input name="usar" value="${esc(m0.usar)}" placeholder="—"></label>
    <label>tons pra evitar<input name="evitar" value="${esc(m0.evitar)}" placeholder="—"></label>
-   <label class="full">ideia da tela<textarea name="ideiaTela" placeholder="algo da nossa história…">${esc(m0.ideiaTela)}</textarea></label>
-   <label>status da tela<select name="statusTela">${opt(STATUS_TELA,m0.statusTela)}</select></label>
-   <label>na caixa<input name="caixa" value="${esc(m0.caixa)}" placeholder="hidratante, body splash…"></label>
-   <label class="full">notas<input name="notas" value="${esc(m0.notas)}" placeholder="—"></label>
+   <label class="full">na caixa<input name="caixa" value="${esc(m0.caixa)}" placeholder="${t.caixa}"></label>
+   <label class="full">notas<textarea name="notas" placeholder="—">${esc(m0.notas)}</textarea></label>
    <label class="ck"><input type="checkbox" name="carta" ${m0.carta?'checked':''}> carta escrita</label>
    <label class="ck"><input type="checkbox" name="caixaPronta" ${m0.caixaPronta?'checked':''}> caixa pronta</label>
-   <label class="ck"><input type="checkbox" name="pedido" ${m0.pedido?'checked':''}> já sabe que é madrinha</label>
+   <label class="ck"><input type="checkbox" name="pedido" ${m0.pedido?'checked':''}> já sabe que é ${t.um}</label>
   </div>
   <div class="macts"><button type="button" class="btn ghost" id="mcancel">fechar</button><button type="submit" class="btn">salvar</button></div></form></div>`;
  const f=document.getElementById('mform');
@@ -578,9 +562,9 @@ function openMad(id){
  const esck=e=>{if(e.key==='Escape')close()};document.addEventListener('keydown',esck);
  document.getElementById('mcancel').onclick=close;
  document.getElementById('mdlbg').onclick=e=>{if(e.target.id==='mdlbg')close()};
- f.onsubmit=e=>{e.preventDefault();const d={};['nome','cor','usar','evitar','ideiaTela','statusTela','caixa','notas'].forEach(k=>d[k]=f[k].value.trim());['carta','caixaPronta','pedido'].forEach(k=>d[k]=f[k].checked);
-  if(id)Object.assign(m0,d);else S.madrinhas.push({id:uid(),...d});
-  save();close();const keep=window.scrollY;render();window.scrollTo(0,keep);toast(id?'ficha salva':'madrinha adicionada')};
+ f.onsubmit=e=>{e.preventDefault();const d={};['nome','cor','usar','evitar','caixa','notas'].forEach(k=>d[k]=f[k].value.trim());['carta','caixaPronta','pedido'].forEach(k=>d[k]=f[k].checked);
+  if(id)Object.assign(m0,d);else S[L].push({id:uid(),...d});
+  save();close();const keep=window.scrollY;render();window.scrollTo(0,keep);toast(id?'ficha salva':t.um+' adicionad'+t.a)};
 }
 
 /* ---------- mesas ---------- */
@@ -640,17 +624,6 @@ P.fornecedores={nav:'fornecedores',
   ${table('fornecedores',COLS_FOR,S.fornecedores,{empty:'nenhum fornecedor ainda. quando pedir o primeiro orçamento, ele entra aqui.',done:r=>r.status==='descartado'})}`}
 };
 
-const COLS_TELA=[{k:'numero',l:'nº',w:'70px',mono:true},{k:'data',l:'data',t:'date',w:'160px'},{k:'tema',l:'tema / nome',ph:'o que tem nela'},{k:'cor',l:'cor',t:'color',w:'60px'},{k:'status',l:'status',t:'sel',o:STATUS_TELA,w:'130px'}];
-P.telas={nav:'telas',
- stats(){const p=S.telas.filter(t=>t.status==='pronta').length;return stat(p+' / '+S.config.metaTelas,'prontas')+stat(S.telas.length-p,'em andamento')+stat(Math.max(0,S.config.metaTelas-p),'faltam')},
- head(){return pageHead('a lembrancinha','Mural de telas',this.stats())},
- mural(){const m=S.config.metaTelas,byN={};S.telas.forEach(t=>byN[parseInt(t.numero)]=t);let h='';for(let i=1;i<=Math.max(m,S.telas.length);i++){const t=byN[i];h+=t?(t.status==='pronta'?`<div class="p" style="background:${esc(t.cor||'#1f2a24')}" title="${esc(t.tema)}">${i}</div>`:`<div class="e" title="${esc(t.tema)} · ${t.status}">${i}</div>`):`<div>${i}</div>`}return h},
- body(){return`<h2>O mural</h2><p class="lbl mono">cada quadrado é uma tela · preenchido quando fica pronta</p>
-  <div class="mural" id="mural">${this.mural()}</div>
-  <div class="section"><div class="sechead"><div><h2>Registro</h2><p class="lbl mono">numerada, datada, nomeada e assinada</p></div>${addBtn('telas','tela')}</div>
-  ${table('telas',COLS_TELA,[...S.telas].sort((a,b)=>num(a.numero)-num(b.numero)),{empty:'nenhuma tela registrada ainda.'})}</div>`}
-};
-
 const COLS_TAR=[{k:'feito',l:'',t:'chk',w:'30px'},{k:'quando',l:'quando',t:'month',w:'170px'},{k:'oque',l:'o quê',ph:'tarefa',w:'40%'},{k:'notas',l:'notas',ph:'—'}];
 P.cronograma={nav:'cronograma',
  stats(){const T=S.tarefas;return stat(T.filter(t=>t.feito).length+' / '+T.length,'feitas')+stat(T.filter(t=>!t.feito&&t.quando&&t.quando<new Date().toISOString().slice(0,7)).length,'atrasadas')},
@@ -690,14 +663,14 @@ P.ajustes={nav:'ajustes',
  head(){return pageHead('o básico','Ajustes','')},
  body(){const c=S.config,f=(k,l,t='text')=>`<div class="field"><label>${l}</label><input type="${t}" data-cfg="${k}" value="${esc(c[k])}" ${t==='number'?'min="0" step="any"':''}></div>`;
   return`<h2>Vocês</h2><div class="form">${f('noiva','nome dela')}${f('noivo','nome dele')}${f('data','data do casamento','date')}${f('local','local')}</div>
-  <div class="section"><h2>Metas</h2><div class="form">${f('metaConvidados','convidados previstos','number')}${f('metaTelas','telas pro mural','number')}${f('orcamentoTotal','teto do orçamento (R$)','number')}${f('reservaPct','reserva pra imprevistos (%)','number')}</div></div>
+  <div class="section"><h2>Metas</h2><div class="form">${f('metaConvidados','convidados previstos','number')}${f('orcamentoTotal','teto do orçamento (R$)','number')}${f('reservaPct','reserva pra imprevistos (%)','number')}</div></div>
   <div class="section"><h2>Backup</h2><p class="note">tudo fica salvo na sua conta: é só entrar com o mesmo e-mail em qualquer aparelho. o backup serve pra guardar uma cópia por segurança ou pra trazer dados de outro lugar.</p>
   <div class="backup"><button class="btn" id="cpy">copiar backup</button><label class="btn ghost" style="cursor:pointer">restaurar de arquivo<input type="file" id="imp" accept=".json,application/json" hidden></label><button class="btn ghost" id="rst">apagar tudo</button></div>
   <p class="note" style="margin-top:22px">ou cole aqui um backup copiado e clique em restaurar:</p><textarea id="bk" placeholder="cole o backup aqui"></textarea><div class="backup"><button class="btn ghost" id="pst">restaurar o que colei</button></div></div>`}
 };
 
 /* ---------- render ---------- */
-const ORDER=['inicio','convidados','mesas','madrinhas','presentes','orcamento','fornecedores','telas','cronograma','dia','ideias','ajustes'];
+const ORDER=['inicio','convidados','mesas','madrinhas','presentes','orcamento','fornecedores','cronograma','dia','ideias','ajustes'];
 let cur='inicio';
 function render(){
  if(!sess)return;
@@ -716,9 +689,8 @@ function renderFoot(){document.getElementById('foot').innerHTML=!saveOk?'<span s
 function refreshLive(){
  const p=P[cur];const st=document.getElementById('stats');if(st&&p.stats)st.innerHTML=p.stats();
  if(cur==='orcamento'){['prev','fech','pago'].forEach((k,i)=>{const e=document.getElementById('t-'+k);if(e)e.textContent=brl(sum(S.orcamento,['previsto','fechado','pago'][i]))})}
- if(cur==='telas'){const m=document.getElementById('mural');if(m)m.innerHTML=P.telas.mural()}
 }
-window.addEventListener('hashchange',()=>{if(!sess||/=/.test(location.hash))return;const antes=cur;render();if(!(antes==='presentes'&&cur==='presentes'))window.scrollTo(0,0)});
+window.addEventListener('hashchange',()=>{if(!sess||/=/.test(location.hash))return;document.getElementById('mdl').innerHTML='';const antes=cur;render();if(!(antes==='presentes'&&cur==='presentes'))window.scrollTo(0,0)});
 
 /* ---------- edição ---------- */
 const main=document.getElementById('main');
@@ -773,7 +745,7 @@ main.addEventListener('click',e=>{
   const ch=e.target.closest('.gchip');if(ch&&!e.target.closest('.mesa')){SEL=SEL===ch.dataset.g?null:ch.dataset.g;const keep=window.scrollY;render();window.scrollTo(0,keep);return}
   const ms=e.target.closest('.mesa');if(ms&&SEL&&!e.target.closest('input,select,button')){seat(SEL,ms.dataset.mesa);return}
  }
- const op=e.target.closest('[data-open]');if(op&&!e.target.closest('[data-cyc],[data-del]')){openMad(op.dataset.open);return}
+ const op=e.target.closest('[data-open]');if(op&&!e.target.closest('[data-cyc],[data-del]')){openMad(op.dataset.open,op.dataset.lista||'madrinhas');return}
  const ed=e.target.closest('[data-edit]'),cy=e.target.closest('[data-cyc]'),mv=e.target.closest('[data-mv]');
  if(ed){openEdit(ed.dataset.edit);return}
  if(e.target.id==='fclear'){F=BLANKF();render();return}
@@ -782,11 +754,8 @@ main.addEventListener('click',e=>{
  const a=e.target.closest('[data-add]'),d=e.target.closest('[data-del]');
  if(a){const L=a.dataset.add,id=uid();let r={id};
   if(L==='convidados')r={id,nome:'',lado:'dos dois',grupo:'família da noiva',prioridade:'—',tipo:'adulto',contato:'',convite:false,presenca:'pendente',restricao:'',mesa:''};
-  if(L==='madrinhas')r={id,nome:'',cor:'#cfc6b8',usar:'',evitar:'',ideiaTela:'',statusTela:'ideia',carta:false,caixa:'',caixaPronta:false,pedido:false,notas:''};
-  if(L==='padrinhos')r={id,nome:'',status:'a convidar',notas:''};
   if(L==='orcamento')r={id,categoria:'',item:'',previsto:'',fechado:'',pago:'',vencimento:'',notas:''};
   if(L==='fornecedores')r={id,categoria:'local',nome:'',contato:'',valor:'',status:'cotando',contrato:false,sinal:false,notas:''};
-  if(L==='telas'){const n=S.telas.reduce((m,t)=>Math.max(m,num(t.numero)),0)+1;r={id,numero:String(n),data:new Date().toISOString().slice(0,10),tema:'',cor:'#93a88f',status:'pintando'}}
   if(L==='tarefas')r={id,quando:'',oque:'',notas:'',feito:false};
   if(L==='roteiro')r={id,hora:'',oque:'',quem:'',notas:''};
   if(L==='planob')r={id,risco:'',plano:'',ok:false};
@@ -810,7 +779,7 @@ main.addEventListener('click',e=>{
 function telaEntrar(modo='entrar',aviso=''){
  document.body.classList.add('fora');document.getElementById('main').innerHTML='';
  const criar=modo==='criar';
- document.getElementById('head').innerHTML=`<div class="entrar"><div><p class="of">o nosso</p><h1>casamento</h1><p class="sub">convidados, mesas, madrinhas, orçamento e a lista de presentes, tudo num lugar só. entre pra continuar de onde vocês pararam.</p></div>
+ document.getElementById('head').innerHTML=`<div class="entrar"><div><h1>casamento</h1><p class="sub">convidados, mesas, madrinhas, orçamento e a lista de presentes, tudo num lugar só. entre pra continuar de onde vocês pararam.</p></div>
  <form id="fl" autocomplete="on"><h2>${criar?'Criar conta':'Entrar'}</h2>
   <label>e-mail<input type="email" name="email" required autocomplete="email"></label>
   <label>senha<input type="password" name="senha" required minlength="6" autocomplete="${criar?'new-password':'current-password'}"></label>
