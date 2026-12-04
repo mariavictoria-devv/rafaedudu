@@ -366,6 +366,22 @@ function exportarPresentes() {
 }
 
 /* ---------- presente: criar / editar ---------- */
+// quando a loja bloqueia a leitura, ela devolve só o próprio nome; aí o nome do produto sai do link
+const nomeGenerico = t => /^(mercado ?libre|mercado ?livre|amazon(\.com)?(\.br)?|shopee( brasil)?|magazine ?luiza|magalu|americanas|casas bahia|carrefour|submarino|shein|aliexpress|kabum!?|error|erro|entrar|login)$|n[ãa]o foi poss[íi]vel|p[áa]gina n[ãa]o encontrada|page not found|access denied|robot check|captcha|just a moment|attention required/i.test(String(t).trim()) || String(t).trim().length < 4;
+function nomeDoLink(link) {
+  let u; try { u = new URL(link); } catch (e) { return ''; }
+  let melhor = '';
+  for (let p of u.pathname.split('/')) {
+    try { p = decodeURIComponent(p); } catch (e) {}
+    p = p.replace(/\.(html?|aspx?|php)$/i, '').replace(/^MLB-?\d+-?/i, '').replace(/-?_JM$/i, '').replace(/-i\.\d+\.\d+$/i, '').replace(/[-_]?MLB\d+$/i, '');
+    if (!/[a-zà-ú]{3,}.*[-_ ].*[a-zà-ú]{3,}/i.test(p)) continue;
+    const t = p.replace(/[-_+]+/g, ' ').replace(/\s+/g, ' ').trim();
+    if (t.replace(/[^a-zà-ú]/gi, '').length > melhor.replace(/[^a-zà-ú]/gi, '').length) melhor = t;
+  }
+  melhor = melhor.toLowerCase().slice(0, 140);
+  return melhor.charAt(0).toUpperCase() + melhor.slice(1);
+}
+
 function abrirPresente(id) {
   const p = id ? { ...PRES.find(x => x.id === id) } : { tipo: 'livre', nome: '', descricao: '', foto_url: '', link: '', valor: '', quantidade: 1, categoria: '', ativo: true };
   modal(`<h3>${id ? 'Editar presente' : 'Novo presente'}</h3>
@@ -408,16 +424,21 @@ function abrirPresente(id) {
       const link = f.link.value.trim(), msg = box.querySelector('#puxarMsg');
       if (!/^https?:\/\//i.test(link)) { msg.textContent = 'cole um link começando com https://'; return; }
       msg.textContent = 'buscando…';
+      let data = {};
       try {
-        const { data, error } = await sb.functions.invoke('link-preview', { body: { url: link } });
-        if (error) throw error;
-        if (data.error) throw new Error(data.error);
-        if (data.titulo) f.nome.value = data.titulo.slice(0, 140);
-        if (data.imagem) { f.foto_url.value = data.imagem; prev(data.imagem); }
-        if (data.preco) f.valor.value = String(data.preco).replace('.', ',');
-        if (data.descricao && !f.descricao.value) f.descricao.value = data.descricao.slice(0, 300);
-        msg.textContent = data.titulo ? 'pronto! confira os dados abaixo.' : 'a loja não mostrou os dados. preencha na mão, tá?';
-      } catch (x) { msg.textContent = 'não consegui puxar desse link. preencha nome, foto e valor na mão, tá?'; }
+        const r = await sb.functions.invoke('link-preview', { body: { url: link } });
+        if (r.error) throw r.error;
+        data = r.data || {};
+      } catch (x) { data = {}; }
+      const loja = !data.titulo || nomeGenerico(data.titulo);
+      const titulo = loja ? nomeDoLink(link) : data.titulo;
+      if (titulo) f.nome.value = titulo.slice(0, 140);
+      if (!loja && data.imagem) { f.foto_url.value = data.imagem; prev(data.imagem); }
+      if (!loja && data.preco) f.valor.value = String(data.preco).replace('.', ',');
+      if (!loja && data.descricao && !f.descricao.value) f.descricao.value = data.descricao.slice(0, 300);
+      const falta = [!(!loja && data.imagem) && 'a foto', !(!loja && data.preco) && 'o preço'].filter(Boolean);
+      msg.textContent = !titulo ? 'a loja não deixou ler esse link. preencha nome, foto e valor na mão, tá?'
+        : falta.length ? `peguei o nome. a loja não mostrou ${falta.join(' e ')}, então coloque na mão, tá?` : 'pronto! confira os dados abaixo.';
     };
     f.onsubmit = async e => {
       e.preventDefault();
