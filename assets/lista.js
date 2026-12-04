@@ -127,7 +127,7 @@ function cartao(p) {
   }
   return `<article class="pres ${feito ? 'feito' : ''}">
    <button class="ft" data-abrir="${p.id}" aria-label="ver ${esc(p.nome)}">${safeUrl(p.foto_url) ? `<img src="${esc(p.foto_url)}" alt="" loading="lazy">` : IC.presente}${p.tipo === 'vaquinha' ? '<span class="selo">vaquinha</span>' : ''}</button>
-   <div class="cp"><h3>${esc(p.nome)}</h3>${info}<div class="acao"><button class="btn ${feito ? 'sec' : ''}" data-abrir="${p.id}" ${feito && p.tipo !== 'vaquinha' ? 'disabled' : ''}>${rot}</button></div></div>
+   <div class="cp"><h3>${esc(p.nome)}</h3>${info}<div class="acao"><button class="btn suave" data-abrir="${p.id}" ${feito && p.tipo !== 'vaquinha' ? 'disabled' : ''}>${rot}</button></div></div>
   </article>`;
 }
 
