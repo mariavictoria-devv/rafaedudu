@@ -1,6 +1,7 @@
 import { sb } from './config.js';
 import { esc, num, brl, safeUrl, dataLonga, diasAte, toast, copiar, modal, msgErro } from './comum.js';
 import { pixCopiaECola, qrSvg } from './pix.js';
+import { aplicarTema } from './tema.js';
 
 const sv = p => `<svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.8" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true">${p}</svg>`;
 const IC = {
@@ -29,6 +30,7 @@ async function iniciar() {
   catch (e) { app.innerHTML = `<div class="carregando"><div class="vazio">Não consegui abrir a lista agora. Tente de novo daqui a pouco.<br><small>${esc(msgErro(e))}</small></div></div>`; return; }
   if (!D || !D.lista) { app.innerHTML = '<div class="carregando"><div class="vazio">Essa lista não existe ou ainda não está aberta.</div></div>'; return; }
   document.title = (D.lista.titulo || D.lista.tipo + ' · ' + D.lista.casal);
+  aplicarTema(D.lista.tema);
   desenhar();
   if (location.hash === '#presenca' || location.hash === '#presentes') setTimeout(() => document.querySelector(location.hash)?.scrollIntoView(), 50);
 }

@@ -74,6 +74,8 @@ create table if not exists public.presencas (
 
 -- colunas novas (para quem já rodou uma versão anterior)
 alter table public.listas add column if not exists pix_tipo text not null default 'celular';
+-- cores e fontes do site dos convidados (escolhidas em "aparência" no painel)
+alter table public.listas add column if not exists tema jsonb not null default '{}'::jsonb;
 
 create index if not exists presentes_lista_idx on public.presentes(lista_id);
 create index if not exists reservas_lista_idx  on public.reservas(lista_id);
@@ -117,7 +119,7 @@ returns json language sql stable security definer set search_path = public as $$
         'descricao', l.descricao, 'data_evento', l.data_evento, 'hora', l.hora,
         'local_nome', l.local_nome, 'endereco', l.endereco, 'mapa_url', l.mapa_url,
         'pix_chave', l.pix_chave, 'pix_nome', l.pix_nome, 'pix_cidade', l.pix_cidade,
-        'capa_url', l.capa_url, 'mensagem', l.mensagem)
+        'capa_url', l.capa_url, 'mensagem', l.mensagem, 'tema', l.tema)
       from public.listas l where l.slug = p_slug and l.publicada),
     'presentes', coalesce((select json_agg(json_build_object(
         'id', p.id, 'tipo', p.tipo, 'nome', p.nome, 'descricao', p.descricao,
