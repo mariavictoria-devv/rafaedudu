@@ -1,6 +1,7 @@
 import { sb, SUPABASE_URL } from './config.js';
 import { esc, num, brl, safeUrl, dataLonga, diasAte, quando, toast, copiar, modal, msgErro } from './comum.js';
 import { pixCopiaECola, normalizarChave, validarChave, qrSvg } from './pix.js';
+import { PADRAO, PALETAS, FONTES_TITULO, FONTES_TEXTO, normalizar, aplicarTema, carregarFontes, contraste } from './tema.js';
 
 /* ---------- ícones ---------- */
 const sv = p => `<svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.8" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true">${p}</svg>`;
@@ -17,11 +18,12 @@ const IC = {
   check: sv('<path d="m5 12 5 5 9-10"/>'),
   pix: sv('<path d="M12 3l9 9-9 9-9-9z"/><path d="M8.5 12h7"/>'),
   busca: sv('<circle cx="11" cy="11" r="7"/><path d="m20 20-3.5-3.5"/>'),
+  aparencia: sv('<circle cx="13.5" cy="6.5" r="1.5"/><circle cx="17.5" cy="10.5" r="1.5"/><circle cx="8.5" cy="7.5" r="1.5"/><circle cx="6.5" cy="12.5" r="1.5"/><path d="M12 2a10 10 0 0 0 0 20c1.1 0 2-.9 2-2 0-.5-.2-1-.5-1.3-.3-.4-.5-.8-.5-1.3 0-1.1.9-2 2-2h2.4A5.6 5.6 0 0 0 22 9.8C22 5.5 17.5 2 12 2z"/>'),
+  desfazer: sv('<path d="M3 7v6h6"/><path d="M21 17a9 9 0 0 0-15-6.7L3 13"/>'),
   foto: sv('<rect x="3" y="5" width="18" height="14" rx="2"/><circle cx="9" cy="10" r="2"/><path d="m21 16-5-5-8 8"/>'),
 };
-const ANEIS = `<svg class="aneis" viewBox="0 0 200 140" fill="none" stroke="currentColor" stroke-width="2"><circle cx="78" cy="78" r="48"/><circle cx="122" cy="78" r="48"/><path d="M110 24l12-14 12 14-12 10z"/></svg>`;
 
-const NAV = [['inicio', 'início'], ['presentes', 'presentes'], ['movimentacoes', 'quem deu o quê'], ['presencas', 'presenças'], ['evento', 'evento e lista']];
+const NAV = [['inicio', 'início'], ['presentes', 'presentes'], ['movimentacoes', 'quem deu o quê'], ['presencas', 'presenças'], ['evento', 'evento e lista'], ['aparencia', 'aparência']];
 const TIPOS_LISTA = ['chá de panela', 'chá de casa nova', 'chá bar', 'casamento', 'noivado', 'aniversário', 'outro'];
 const CATS = ['cozinha', 'sala', 'quarto', 'banheiro', 'lavanderia', 'decoração', 'eletros', 'mesa posta', 'lua de mel', 'outros'];
 const TIPO_PRES = { livre: 'presente livre', link: 'link de loja', vaquinha: 'vaquinha' };
@@ -73,9 +75,8 @@ function telaErro(e) {
 function telaEntrar(modo = 'entrar') {
   const criar = modo === 'criar';
   root.innerHTML = `<div class="login"><div class="box">
-    <div class="arte"><div><p>painel dos noivos</p><h1>Sua lista,<br>do seu jeito.</h1></div>
-      <p>Presentes, vaquinhas, Pix sem taxa e confirmações de presença num lugar só.</p>
-      <svg viewBox="0 0 200 140" fill="none" stroke="#fff" stroke-width="2"><circle cx="78" cy="78" r="48"/><circle cx="122" cy="78" r="48"/><path d="M110 24l12-14 12 14-12 10z"/></svg></div>
+    <div class="arte"><div><h1>Sua lista,<br>do seu jeito.</h1></div>
+      <p>Presentes, vaquinhas, Pix sem taxa e confirmações de presença num lugar só.</p></div>
     <form id="fl" autocomplete="on">
       <h2>${criar ? 'Criar conta' : 'Entrar'}</h2>
       <label class="f">e-mail<input type="email" name="email" required autocomplete="email"></label>
@@ -105,7 +106,7 @@ function formLista(primeira) {
    <p class="nota" style="margin:6px 0 16px">Dá pra mudar tudo isso depois, em “evento e lista”.</p>
    <form id="fc" class="form">
     <label class="f">tipo de lista<select name="tipo">${TIPOS_LISTA.map(t => `<option>${t}</option>`).join('')}</select></label>
-    <label class="f">nome do casal<input name="casal" placeholder="Rafa & Dudu" required></label>
+    <label class="f">nome do casal<input name="casal" placeholder="como vai aparecer na lista" required></label>
     <label class="f">data do evento<input type="date" name="data"></label>
     <label class="f">horário<input name="hora" placeholder="15h"></label>
     <div class="macts tudo">${primeira ? '<button type="button" class="btn claro" data-a="sair">sair</button>' : '<button type="button" class="btn claro" data-fechar>cancelar</button>'}<button class="btn" type="submit">criar lista</button></div>
@@ -129,7 +130,7 @@ function desenhar() {
   const pend = RES.filter(r => r.status === 'pendente').length;
   root.innerHTML = `<div class="app">
    <nav class="side" aria-label="menu">
-    <div class="mono" title="${esc(L.casal)}">${esc(ini(L.casal.replace(/&|e /g, ' ')) || 'L')}</div>
+    <div class="mono" title="${esc(L.casal)}">${esc(ini(L.casal.replace(/&|e /g, ' ')) || 'L')}</div><div class="marca-side"><b>${esc(L.casal)}</b><small>painel dos noivos</small></div><span class="grupo">menu</span>
     ${NAV.map(([k, t]) => `<a href="#${k}" class="${k === rota ? 'on' : ''}" aria-label="${t}">${IC[k]}<span class="tip">${t}${k === 'movimentacoes' && pend ? ` · ${pend} pix pra conferir` : ''}</span></a>`).join('')}
     <a href="${esc(urlLista(L))}" target="_blank" rel="noopener" aria-label="ver a lista">${IC.abrir}<span class="tip">ver a lista como convidado</span></a>
     <button class="fim" data-a="sair" aria-label="sair">${IC.sair}<span class="tip">sair</span></button>
@@ -144,6 +145,7 @@ function desenhar() {
     </div>
     <div id="pg">${PAG[rota]()}</div>
    </main></div>`;
+  if (rota === 'aparencia') montarAparencia();
 }
 function subtitulo() {
   const d = diasAte(L.data_evento);
@@ -189,8 +191,8 @@ PAG.inicio = () => {
   return `<div class="grid"><div>
    <div class="sec"><h2>Arrecadação</h2><a href="#movimentacoes">ver tudo</a></div>
    <div class="cards">
-    <div class="cartao escuro">${ANEIS}<span class="rot">recebido via Pix · confirmado</span><span class="val">${brl(conf)}</span><div class="pe"><span>${nConf} ${nConf === 1 ? 'contribuição' : 'contribuições'}</span><span>${esc(L.tipo)}</span></div></div>
-    <div class="cartao claro">${ANEIS}<span class="rot muted">Pix aguardando você conferir</span><span class="val">${brl(pend)}</span><div class="pe"><span class="muted">${nPend} ${nPend === 1 ? 'pix pendente' : 'pix pendentes'}</span>${nPend ? '<a class="btn peq" href="#movimentacoes" data-a="ver-pend">conferir</a>' : ''}</div></div>
+    <div class="cartao escuro"><span class="rot">recebido via Pix · confirmado</span><span class="val">${brl(conf)}</span><div class="pe"><span>${nConf} ${nConf === 1 ? 'contribuição' : 'contribuições'}</span><span>${esc(L.tipo)}</span></div></div>
+    <div class="cartao claro"><span class="rot muted">Pix aguardando você conferir</span><span class="val">${brl(pend)}</span><div class="pe"><span class="muted">${nPend} ${nPend === 1 ? 'pix pendente' : 'pix pendentes'}</span>${nPend ? '<a class="btn peq" href="#movimentacoes" data-a="ver-pend">conferir</a>' : ''}</div></div>
    </div>
    <div class="acoes">
     <button class="acao dest" data-a="novo-presente"><i>${IC.mais}</i>novo presente</button>
@@ -204,9 +206,9 @@ PAG.inicio = () => {
   </div>
   <aside class="lado">
    <h2>Presentes</h2>
-   <div class="donut"><svg width="190" height="190" viewBox="0 0 190 190"><circle cx="95" cy="95" r="70" fill="none" stroke="#dfe8f6" stroke-width="22"/><circle cx="95" cy="95" r="70" fill="none" stroke="#16233f" stroke-width="22" stroke-linecap="round" stroke-dasharray="${(C * frac).toFixed(1)} ${C.toFixed(1)}" transform="rotate(-90 95 95)" ${frac ? '' : 'opacity="0"'}/></svg>
+   <div class="donut"><svg width="190" height="190" viewBox="0 0 190 190"><circle cx="95" cy="95" r="70" fill="none" stroke="#f0e4da" stroke-width="22"/><circle cx="95" cy="95" r="70" fill="none" stroke="#3b2417" stroke-width="22" stroke-linecap="round" stroke-dasharray="${(C * frac).toFixed(1)} ${C.toFixed(1)}" transform="rotate(-90 95 95)" ${frac ? '' : 'opacity="0"'}/></svg>
     <div class="meio"><small>escolhidos</small><b>${escolh}/${totalU}</b></div></div>
-   <div class="leg"><span><i style="background:#16233f"></i>já escolhidos</span><span><i style="background:#dfe8f6"></i>disponíveis</span></div>
+   <div class="leg"><span><i style="background:#3b2417"></i>já escolhidos</span><span><i style="background:#f0e4da"></i>disponíveis</span></div>
    <h2 style="font-size:20px">Vaquinhas</h2>
    ${vaqs.map(p => { const c = tot(RES, r => r.presente_id === p.id && r.status === 'confirmado'), pe = tot(RES, r => r.presente_id === p.id && r.status === 'pendente'), t = Number(p.valor) || 1;
      return `<div class="vaq"><div class="ic">${safeUrl(p.foto_url) ? `<img src="${esc(p.foto_url)}" alt="">` : IC.pix}</div><div class="tx"><b>${esc(p.nome)}</b><small>${brl(c)} de ${brl(p.valor)}</small><div class="barra"><i style="width:${Math.min(100, c / t * 100)}%"></i><i class="p" style="width:${Math.min(100 - Math.min(100, c / t * 100), pe / t * 100)}%"></i></div></div><span class="pc">${Math.round(c / t * 100)}%</span></div>`; }).join('') || '<p class="nota" style="padding:10px 0">nenhuma vaquinha ainda.</p>'}
@@ -262,8 +264,8 @@ PAG.evento = () => `<div class="titulo"><div><h2>Evento e lista</h2><p>Tudo o qu
   <form id="fe">
   <div class="bloco"><h3>Sobre a lista</h3><p>Nome, texto de boas-vindas e capa.</p><div class="form">
    <label class="f">tipo<select name="tipo">${TIPOS_LISTA.map(t => `<option ${t === L.tipo ? 'selected' : ''}>${t}</option>`).join('')}</select></label>
-   <label class="f">nome do casal<input name="casal" value="${esc(L.casal)}" placeholder="Rafa & Dudu"></label>
-   <label class="f tudo">título da lista<input name="titulo" value="${esc(L.titulo)}" placeholder="Chá de panela da Rafa e do Dudu"></label>
+   <label class="f">nome do casal<input name="casal" value="${esc(L.casal)}" placeholder="como vai aparecer na lista"></label>
+   <label class="f tudo">título da lista<input name="titulo" value="${esc(L.titulo)}" placeholder="aparece na aba do navegador e quando o link é compartilhado"></label>
    <label class="f tudo">texto de boas-vindas<textarea name="descricao" placeholder="Conte um pouquinho sobre vocês e sobre a lista…">${esc(L.descricao)}</textarea></label>
    <label class="f tudo">mensagem de agradecimento (aparece depois que a pessoa escolhe)<input name="mensagem" value="${esc(L.mensagem)}" placeholder="Obrigada por fazer parte disso com a gente!"></label>
    <div class="tudo fotoprev"><div class="f0" id="capaPrev">${safeUrl(L.capa_url) ? `<img src="${esc(L.capa_url)}" alt="">` : IC.foto}</div><div><label class="btn claro peq" style="cursor:pointer">${IC.foto} enviar foto de capa<input type="file" accept="image/*" id="capaArq" hidden></label>${L.capa_url ? ' <button type="button" class="btn peq perigo" data-a="tirar-capa">tirar</button>' : ''}<p class="nota" style="margin-top:6px">uma foto de vocês fica linda no topo da lista.</p></div></div>
@@ -272,20 +274,71 @@ PAG.evento = () => `<div class="titulo"><div><h2>Evento e lista</h2><p>Tudo o qu
   <div class="bloco"><h3>O evento</h3><p>Data, horário e local.</p><div class="form">
    <label class="f">data<input type="date" name="data_evento" value="${esc(L.data_evento || '')}"></label>
    <label class="f">horário<input name="hora" value="${esc(L.hora)}" placeholder="15h"></label>
-   <label class="f">nome do local<input name="local_nome" value="${esc(L.local_nome)}" placeholder="Casa da Rafa"></label>
+   <label class="f">nome do local<input name="local_nome" value="${esc(L.local_nome)}" placeholder="ex.: salão de festas"></label>
    <label class="f">endereço<input name="endereco" value="${esc(L.endereco)}" placeholder="Rua, número, bairro, cidade"></label>
    <label class="f tudo">link do Google Maps (opcional)<input name="mapa_url" value="${esc(L.mapa_url)}" placeholder="https://maps.app.goo.gl/…"></label>
   </div></div>
   <div class="bloco"><h3>Pix pra receber</h3><p>O dinheiro cai direto nessa chave, sem taxa. Dica: crie uma caixinha no banco só pra isso.</p><div class="form">
    <label class="f">tipo de chave<select name="pix_tipo">${[['celular', 'celular'], ['cpf', 'CPF'], ['email', 'e-mail'], ['aleatoria', 'aleatória'], ['cnpj', 'CNPJ']].map(([v, t]) => `<option value="${v}" ${v === L.pix_tipo ? 'selected' : ''}>${t}</option>`).join('')}</select></label>
    <label class="f">chave Pix<input name="pix_chave" value="${esc(L.pix_chave)}" placeholder="(21) 99999-9999"></label>
-   <label class="f">nome de quem recebe<input name="pix_nome" value="${esc(L.pix_nome)}" placeholder="Rafaela Silva" maxlength="60"></label>
-   <label class="f">cidade<input name="pix_cidade" value="${esc(L.pix_cidade)}" placeholder="Rio de Janeiro" maxlength="40"></label>
+   <label class="f">nome de quem recebe<input name="pix_nome" value="${esc(L.pix_nome)}" placeholder="igual ao cadastro no banco" maxlength="60"></label>
+   <label class="f">cidade<input name="pix_cidade" value="${esc(L.pix_cidade)}" placeholder="cidade de quem recebe" maxlength="40"></label>
    <div class="tudo"><button type="button" class="btn claro peq" data-a="pix-teste">${IC.pix} testar com um Pix de R$ 1,00</button></div>
   </div></div>
   <div class="macts" style="position:sticky;bottom:10px"><button class="btn" type="submit">${IC.check} salvar</button></div>
   </form>
   <div class="bloco" style="margin-top:26px"><h3>Apagar esta lista</h3><p>Apaga a lista, os presentes, as movimentações e as presenças. Não dá pra desfazer.</p><button class="btn perigo" data-a="del-lista">apagar lista</button></div>`;
+
+/* ---------- aparência: cores e fontes do site dos convidados ---------- */
+let TEMA = null; // rascunho enquanto a pessoa mexe; só vai pro banco ao salvar
+const igualTema = (a, b) => JSON.stringify(normalizar(a)) === JSON.stringify(normalizar(b));
+
+PAG.aparencia = () => {
+  if (!TEMA || TEMA._lista !== L.id) TEMA = { ...normalizar(L.tema), _lista: L.id };
+  const t = normalizar(TEMA), mudou = !igualTema(TEMA, L.tema);
+  const baixo = contraste(t.principal, t.fundo) < 3.5;
+  return `<div class="titulo"><div><h2>Aparência</h2><p>Cores e fontes do site que os convidados abrem.</p></div>
+   <div style="display:flex;gap:8px">${igualTema(TEMA, PADRAO) ? '' : `<button class="btn claro" data-a="tema-padrao">${IC.desfazer} voltar ao padrão</button>`}<button class="btn" data-a="tema-salvar" ${mudou ? '' : 'disabled'}>${IC.check} ${mudou ? 'salvar' : 'salvo'}</button></div></div>
+  <div class="apar">
+   <div>
+    <div class="bloco"><h3>Paletas prontas</h3><p>Escolha uma para começar. Dá pra ajustar cada cor depois.</p>
+     <div class="paletas">${PALETAS.map(pl => `<button type="button" class="paleta ${pl.principal === t.principal && pl.destaque === t.destaque && pl.fundo === t.fundo ? 'on' : ''}" data-a="tema-paleta" data-id="${pl.nome}"><span class="bolas"><i style="background:${pl.fundo}"></i><i style="background:${pl.destaque}"></i><i style="background:${pl.principal}"></i></span>${pl.nome}</button>`).join('')}</div>
+    </div>
+    <div class="bloco"><h3>Cores</h3><p>Os tons mais claros e mais escuros são calculados a partir dessas três.</p>
+     <div class="cores">
+      ${[['principal', 'cor principal', 'títulos, textos e botões'], ['destaque', 'cor de destaque', 'o degradê do topo e detalhes'], ['fundo', 'cor de fundo', 'o fundo da página']].map(([k, n, d]) => `<label class="cor"><input type="color" data-tema="${k}" value="${t[k]}"><span><b>${n}</b><small>${d}</small></span><code>${t[k]}</code></label>`).join('')}
+     </div>
+     ${baixo ? '<p class="aviso" style="margin-top:12px">A cor principal está muito parecida com o fundo. Os textos podem ficar difíceis de ler.</p>' : ''}
+    </div>
+    <div class="bloco"><h3>Fonte dos títulos</h3><p>Usada no nome do casal e nos títulos.</p>
+     <div class="fontes">${FONTES_TITULO.map(f => `<button type="button" class="fonte ${f.nome === t.fonte_titulo ? 'on' : ''}" data-a="tema-ftitulo" data-id="${esc(f.nome)}"><span class="aa" style="font-family:'${f.nome}',${f.tipo}">Aa</span>${esc(f.nome)}</button>`).join('')}</div>
+    </div>
+    <div class="bloco"><h3>Fonte dos textos</h3><p>Usada nos textos, botões e formulários.</p>
+     <div class="fontes">${FONTES_TEXTO.map(f => `<button type="button" class="fonte ${f.nome === t.fonte_texto ? 'on' : ''}" data-a="tema-ftexto" data-id="${esc(f.nome)}"><span class="aa" style="font-family:'${f.nome}',${f.tipo}">Aa</span>${esc(f.nome)}</button>`).join('')}</div>
+    </div>
+   </div>
+   <div class="previa-col"><p class="nota" style="margin:0 0 8px 4px">prévia</p>
+    <div class="previa" id="previa">
+     <div class="pv-hero">
+      <span class="pv-selo">${esc(L.tipo)}</span>
+      <h1>${esc(L.casal || 'Nome do casal').replace(/\s(&amp;|e)\s/i, ' <em>&amp;</em> ')}</h1>
+      <p>${L.data_evento ? esc(dataLonga(L.data_evento)) : 'data do evento'}${L.hora ? ' · ' + esc(L.hora) : ''}</p>
+      <div class="pv-bts"><span class="pv-btn">ver a lista de presentes</span><span class="pv-btn claro">confirmar presença</span></div>
+     </div>
+     <div class="pv-lista"><h2>Lista de presentes</h2>
+      <div class="pv-grade">${[0, 1].map(i => { const p = PRES[i]; return `<div class="pv-pres"><div class="pv-ft">${p && safeUrl(p.foto_url) ? `<img src="${esc(p.foto_url)}" alt="">` : ''}</div><b>${p ? esc(p.nome) : 'Presente'}</b><small>${p && p.valor ? brl(p.valor) : 'R$ 0,00'}</small><span class="pv-btn">presentear</span></div>`; }).join('')}</div>
+     </div>
+    </div>
+   </div>
+  </div>`;
+};
+
+function montarAparencia() {
+  const pv = document.getElementById('previa'); if (!pv) return;
+  carregarFontes(FONTES_TITULO.map(f => f.nome), FONTES_TEXTO.map(f => f.nome));
+  aplicarTema(TEMA, pv);
+}
+function mudarTema(m) { TEMA = { ...TEMA, ...m }; desenhar(); }
 
 /* ---------- presente: criar / editar ---------- */
 function abrirPresente(id) {
@@ -400,6 +453,17 @@ root.addEventListener('click', async e => {
   }
   if (a === 'sair') { await sb.auth.signOut(); return; }
   if (a === 'menu') { menuAberto = !menuAberto; return desenhar(); }
+  if (a === 'tema-paleta') { const pl = PALETAS.find(x => x.nome === id); if (pl) mudarTema({ principal: pl.principal, destaque: pl.destaque, fundo: pl.fundo }); return; }
+  if (a === 'tema-ftitulo') return mudarTema({ fonte_titulo: id });
+  if (a === 'tema-ftexto') return mudarTema({ fonte_texto: id });
+  if (a === 'tema-padrao') return mudarTema({ ...PADRAO });
+  if (a === 'tema-salvar') {
+    const tema = normalizar(TEMA);
+    const { error } = await sb.from('listas').update({ tema }).eq('id', L.id);
+    if (error) { toast(/tema/i.test(error.message) ? 'falta atualizar o banco: rode o arquivo supabase/schema.sql de novo no Supabase.' : msgErro(error)); return; }
+    L.tema = tema; LISTAS = LISTAS.map(l => l.id === L.id ? L : l);
+    toast('aparência salva! os convidados já veem o novo visual'); return desenhar();
+  }
   if (a === 'trocar') { guardar('listaAtual', id); menuAberto = false; return boot(); }
   if (a === 'nova-lista') { menuAberto = false; desenhar(); modal(formLista(false), { onOpen: (box, fechar) => box.querySelector('#fc').onsubmit = async ev => { ev.preventDefault(); if (await criarLista(ev.target)) { fechar(); location.hash = '#evento'; boot(); } } }); return; }
   if (a === 'novo-presente') return abrirPresente(null);
@@ -443,7 +507,15 @@ root.addEventListener('input', e => {
   }
 });
 
+root.addEventListener('input', e => {
+  const k = e.target.dataset?.tema; if (!k) return;
+  TEMA = { ...TEMA, [k]: e.target.value };
+  e.target.closest('.cor').querySelector('code').textContent = e.target.value;
+  aplicarTema(TEMA, document.getElementById('previa'));
+});
+
 root.addEventListener('change', async e => {
+  if (e.target.dataset?.tema) return desenhar();
   if (e.target.id === 'publicada') {
     const { error } = await sb.from('listas').update({ publicada: e.target.checked }).eq('id', L.id);
     if (error) { toast(msgErro(error)); e.target.checked = !e.target.checked; return; }

@@ -23,11 +23,16 @@ O Pix vai direto para a chave dos noivos. Não tem nenhum intermediário e nenhu
 4. **Puxar dados de links (Shopee etc.)**: no Supabase, vá em **Edge Functions → Deploy a new function → Via editor**. Dê o nome `link-preview`, apague o código de exemplo, cole o conteúdo de `supabase/functions/link-preview/index.ts` e clique em **Deploy**.
 5. Abra o painel, clique em **criar conta**, confirme pelo e-mail e entre.
 
+## Atualização: aparência (cores e fontes)
+
+Se o banco já estava no ar antes dessa versão, rode de novo o `supabase/schema.sql` no **SQL Editor** (ou só o arquivo `supabase/migrations/20261204160000_tema_da_lista.sql`). Ele cria o campo `tema` e faz a lista pública mandar as cores pros convidados. Sem isso, o botão salvar da aba **aparência** avisa que falta atualizar o banco.
+
 ## Arquivos
 
 - `index.html`, `assets/lista.*`: site dos convidados
 - `painel/index.html`, `assets/painel.*`: painel dos noivos
 - `assets/pix.js`: gera o Pix copia e cola e o QR code
 - `assets/config.js`: endereço e chave pública do Supabase
+- `assets/tema.js`: paletas, fontes e cálculo dos tons da aparência
 - `supabase/schema.sql`: tabelas e regras de segurança
 - `supabase/functions/link-preview`: função que lê links de lojas
