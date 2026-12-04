@@ -1,5 +1,6 @@
 // Área de presentes dentro do site do casamento (aba “presentes”).
 import { sb } from './config.js';
+import { exportarPDF } from './pdf.js';
 import { esc, num, brl, safeUrl, dataLonga, diasAte, quando, toast, copiar, modal, msgErro } from './comum.js';
 import { pixCopiaECola, normalizarChave, validarChave, qrSvg } from './pix.js';
 import { PADRAO, PALETAS, FONTES_TITULO, FONTES_TEXTO, normalizar, aplicarTema, carregarFontes, contraste } from './tema.js';
@@ -133,6 +134,7 @@ function desenhar() {
     <div class="pzferr">
      <label class="busca">${IC.busca}<input id="busca" placeholder="buscar convidado ou presente…" value="${esc(busca)}"></label>
      ${LISTAS.length > 1 ? `<select id="trocaLista" class="fi">${LISTAS.map(l => `<option value="${l.id}" ${l.id === L.id ? 'selected' : ''}>${esc(l.tipo)} · ${esc(l.casal)}</option>`).join('')}</select>` : ''}
+     <button class="btn claro" data-a="pdf">exportar PDF</button>
      <a class="btn claro" href="${esc(urlLista(L))}" target="_blank" rel="noopener">${IC.abrir} ver como convidado</a>
     </div></div>
    <div id="pg">${PAG[rota]()}</div>`;
@@ -333,6 +335,33 @@ function montarAparencia() {
 }
 function mudarTema(m) { TEMA = { ...TEMA, ...m }; desenhar(); }
 
+/* ---------- exportar PDF ---------- */
+function exportarPresentes() {
+  const usados = p => RES.filter(r => r.presente_id === p.id && r.status !== 'cancelado').length;
+  const ST = { confirmado: 'ok', pendente: 'wait', reservado: 'nil', cancelado: 'no' };
+  const vao = PRS.filter(p => p.vai), pess = vao.reduce((a, p) => a + p.pessoas, 0);
+  const itens = PRES.filter(p => p.tipo !== 'vaquinha' && p.ativo), totalU = itens.reduce((a, p) => a + p.quantidade, 0);
+  const escolh = RES.filter(r => r.status !== 'cancelado' && itens.some(p => p.id === r.presente_id)).length;
+  exportarPDF({
+    titulo: 'Presentes', casal: L.casal || opcoes.casal || '', arquivo: 'presentes · ' + String(L.casal || '').toLowerCase(),
+    sub: [L.tipo, L.data_evento ? dataLonga(L.data_evento) : '', L.local_nome].filter(Boolean).join(' · '),
+    resumo: [[brl(tot(RES, r => r.status === 'confirmado' && r.metodo === 'pix')), 'recebido no pix'], [brl(tot(RES, r => r.status === 'pendente')), 'pix pra conferir'], [escolh + ' / ' + totalU, 'presentes escolhidos'], [pess, 'presenças confirmadas']],
+    secoes: [
+      { titulo: 'A lista', colunas: ['presente', 'tipo', 'categoria', 'valor', 'situação'], larguras: ['34%'],
+        linhas: PRES.map(p => {
+          let s;
+          if (p.tipo === 'vaquinha') { const c = tot(RES, r => r.presente_id === p.id && r.status === 'confirmado'); s = { t: brl(c) + ' de ' + brl(p.valor), c: c >= (Number(p.valor) || 0) && c > 0 ? 'ok' : 'wait' }; }
+          else { const u = usados(p); s = { t: u + ' de ' + p.quantidade + (p.quantidade === 1 ? ' escolhido' : ' escolhidos'), c: u >= p.quantidade ? 'ok' : 'nil' }; }
+          return [p.nome + (p.ativo ? '' : ' (oculto)'), TIPO_PRES[p.tipo], p.categoria, p.valor ? brl(p.valor) : '', s];
+        }), vazio: 'a lista ainda está vazia.' },
+      { titulo: 'Quem deu o quê', colunas: ['quem', 'presente', 'quando', 'situação', 'valor', 'recado'], larguras: ['20%', '20%'],
+        linhas: RES.map(r => [r.nome, nomePres(r.presente_id), quando(r.criada_em), { t: r.status === 'reservado' ? 'vai dar' : r.status, c: ST[r.status] }, r.valor ? brl(r.valor) : '', [r.mensagem, r.contato].filter(Boolean).join(' · ')]), vazio: 'ninguém escolheu presente ainda.' },
+      { titulo: 'Presenças', nota: pess + (pess === 1 ? ' pessoa confirmada' : ' pessoas confirmadas') + ' · ' + (PRS.length - vao.length) + ' não vão', colunas: ['quem', 'resposta', 'pessoas', 'recado', 'contato'], larguras: ['24%'],
+        linhas: PRS.map(p => [p.nome, p.vai ? { t: 'vai', c: 'ok' } : { t: 'não vai', c: 'no' }, p.vai ? String(p.pessoas) : '', p.mensagem, p.contato]), vazio: 'ninguém respondeu ainda.' },
+    ],
+  });
+}
+
 /* ---------- presente: criar / editar ---------- */
 function abrirPresente(id) {
   const p = id ? { ...PRES.find(x => x.id === id) } : { tipo: 'livre', nome: '', descricao: '', foto_url: '', link: '', valor: '', quantidade: 1, categoria: '', ativo: true };
@@ -451,6 +480,7 @@ document.addEventListener('click', async e => {
     toast('aparência salva! os convidados já veem o novo visual'); return desenhar();
   }
   if (a === 'nova-lista') { modal(formLista(false), { onOpen: (box, fechar) => box.querySelector('#fc').onsubmit = async ev => { ev.preventDefault(); if (await criarLista(ev.target)) { fechar(); carregado = false; location.hash = go('evento'); boot(); } } }); return; }
+  if (a === 'pdf') { exportarPresentes(); toast('na janela que abrir, escolha “salvar como PDF”'); return; }
   if (a === 'novo-presente') return abrirPresente(null);
   if (a === 'editar-presente') return abrirPresente(id);
   if (a === 'fpres') { fPres = b.dataset.v; return desenhar(); }
