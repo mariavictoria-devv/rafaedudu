@@ -10,7 +10,8 @@ O Pix vai direto para a chave dos noivos. Não tem nenhum intermediário e nenhu
 ## Endereços (depois de ligar o GitHub Pages)
 
 - Painel: `https://mariavictoria-devv.github.io/rafaedudu/painel/`
-- Lista: `https://mariavictoria-devv.github.io/rafaedudu/?l=ENDERECO-DA-LISTA`. O link certo aparece no painel, em “evento e lista”.
+- Site do casamento (planejamento + aba “presentes” com o painel dentro): `https://mariavictoria-devv.github.io/rafaedudu/`
+- Lista pros convidados: `https://mariavictoria-devv.github.io/rafaedudu/lista/?l=ENDERECO-DA-LISTA`. O link certo aparece no painel, em “evento e lista”. Links antigos (`/rafaedudu/?l=...`) continuam funcionando.
 
 ## Como colocar no ar (uma vez só)
 

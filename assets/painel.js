@@ -33,7 +33,7 @@ let rota = 'inicio', busca = '', fMov = 'todos', fPres = 'todos', menuAberto = f
 const guardar = (k, v) => { try { localStorage.setItem(k, v); } catch (e) {} };
 const ler = k => { try { return localStorage.getItem(k); } catch (e) { return null; } };
 
-const urlLista = l => new URL('../?l=' + encodeURIComponent(l.slug), location.href).href;
+const urlLista = l => new URL('../lista/?l=' + encodeURIComponent(l.slug), location.href).href;
 const ini = n => String(n || '?').trim().split(/\s+/).slice(0, 2).map(p => p[0]).join('').toUpperCase();
 const nomePres = id => (PRES.find(p => p.id === id) || {}).nome || 'presente removido';
 const slugify = t => String(t).normalize('NFD').replace(/[̀-ͯ]/g, '').toLowerCase().replace(/&/g, 'e').replace(/[^a-z0-9]+/g, '-').replace(/^-|-$/g, '').slice(0, 40);
