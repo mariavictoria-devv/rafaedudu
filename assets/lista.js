@@ -5,13 +5,8 @@ import { pixCopiaECola, qrSvg } from './pix.js';
 const sv = p => `<svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.8" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true">${p}</svg>`;
 const IC = {
   presente: sv('<rect x="3" y="8" width="18" height="4" rx="1"/><path d="M12 8v13M19 12v8a1 1 0 0 1-1 1H6a1 1 0 0 1-1-1v-8M7.5 8a2.5 2.5 0 0 1 0-5C10 3 12 8 12 8s2-5 4.5-5a2.5 2.5 0 0 1 0 5"/>'),
-  data: sv('<rect x="3" y="5" width="18" height="16" rx="2"/><path d="M8 3v4M16 3v4M3 10h18"/>'),
-  hora: sv('<circle cx="12" cy="12" r="9"/><path d="M12 7v5l3 2"/>'),
-  local: sv('<path d="M12 21s-7-6.2-7-11.5A7 7 0 0 1 19 9.5C19 14.8 12 21 12 21z"/><circle cx="12" cy="9.5" r="2.5"/>'),
-  copiar: sv('<rect x="9" y="9" width="11" height="11" rx="2"/><path d="M5 15V5a1 1 0 0 1 1-1h10"/>'),
-  loja: sv('<path d="M14 4h6v6M20 4l-9 9M19 14v5a1 1 0 0 1-1 1H5a1 1 0 0 1-1-1V6a1 1 0 0 1 1-1h5"/>'),
 };
-const ANEIS = `<svg viewBox="0 0 200 140" fill="none" stroke="currentColor" stroke-width="2"><circle cx="78" cy="78" r="48"/><circle cx="122" cy="78" r="48"/><path d="M110 24l12-14 12 14-12 10z"/></svg>`;
+const ANEIS = `<svg viewBox="0 0 200 140" fill="none" stroke="currentColor" stroke-width="1.2"><circle cx="78" cy="78" r="48"/><circle cx="122" cy="78" r="48"/><path d="M110 24l12-14 12 14-12 10z"/></svg>`;
 
 const app = document.getElementById('app');
 const slug = new URLSearchParams(location.search).get('l') || '';
@@ -44,10 +39,10 @@ function desenhar() {
   app.innerHTML = `
   <header class="capa"><div class="in">
    <div>
-    <p class="tipo">${esc(l.tipo)}${d !== null && d > 0 ? ` · faltam ${d} ${d === 1 ? 'dia' : 'dias'}` : ''}</p>
+    <p class="tipo rot">${esc(l.tipo)}</p>
     <h1>${nomesCasal(l.casal || l.titulo)}</h1>
-    ${quandoTxt ? `<p class="quando">${esc(quandoTxt)}</p>` : ''}
-    <div class="bts"><a class="btn claro" href="#presentes">${IC.presente} ver a lista de presentes</a><a class="btn contorno" href="#presenca">confirmar presença</a></div>
+    ${quandoTxt ? `<p class="quando">${quandoTxt.split(' · ').map(esc).join('<span>·</span>')}${d !== null && d > 0 ? `<span>·</span>faltam ${d} ${d === 1 ? 'dia' : 'dias'}` : ''}</p>` : ''}
+    <div class="bts"><a class="btn claro" href="#presentes">ver a lista de presentes</a><a class="link" href="#presenca">confirmar presença</a></div>
    </div>
    <div class="arco"><div class="f">${safeUrl(l.capa_url) ? `<img src="${esc(l.capa_url)}" alt="${esc(l.casal)}">` : `<span style="color:#a9c1e6">${ANEIS}</span>`}</div></div>
   </div></header>
@@ -55,19 +50,19 @@ function desenhar() {
   <div class="sec-w">
    ${l.descricao ? `<div class="bemvindo"><p>${esc(l.descricao)}</p><p class="ass">${esc(l.casal)}</p></div>` : ''}
    <div class="infos">
-    <div class="info"><i>${IC.data}</i><div><small>quando</small><b>${l.data_evento ? esc(dataLonga(l.data_evento)) : 'em breve'}</b></div></div>
-    <div class="info"><i>${IC.hora}</i><div><small>horário</small><b>${esc(l.hora) || 'em breve'}</b></div></div>
-    <div class="info"><i>${IC.local}</i><div><small>onde</small><b>${esc(l.local_nome) || 'em breve'}</b>${l.endereco ? `<small>${esc(l.endereco)}</small>` : ''}${safeUrl(l.mapa_url) ? `<a href="${esc(l.mapa_url)}" target="_blank" rel="noopener">como chegar →</a>` : (l.endereco ? `<a href="https://www.google.com/maps/search/?api=1&query=${encodeURIComponent(l.endereco)}" target="_blank" rel="noopener">como chegar →</a>` : '')}</div></div>
+    <div class="info"><span class="rot">quando</span><b>${l.data_evento ? esc(dataLonga(l.data_evento)) : 'em breve'}</b></div>
+    <div class="info"><span class="rot">horário</span><b>${esc(l.hora) || 'em breve'}</b></div>
+    <div class="info"><span class="rot">onde</span><b>${esc(l.local_nome) || 'em breve'}</b>${l.endereco ? `<small>${esc(l.endereco)}</small>` : ''}${safeUrl(l.mapa_url) ? `<a href="${esc(l.mapa_url)}" target="_blank" rel="noopener">como chegar →</a>` : (l.endereco ? `<a href="https://www.google.com/maps/search/?api=1&query=${encodeURIComponent(l.endereco)}" target="_blank" rel="noopener">como chegar</a>` : '')}</div>
    </div>
 
    <section id="presentes">
-    <div class="titulo"><div><h2>Lista de presentes</h2><p>Escolha um presente e avise a gente por aqui, assim ninguém repete.${temPix() ? ' Se preferir, dá pra ajudar com qualquer valor via Pix.' : ''}</p></div></div>
+    <div class="titulo"><div><p class="rot">os presentes</p><h2 style="margin-top:14px">Lista de presentes</h2><p>Escolha um presente e avise a gente por aqui, assim ninguém repete.${temPix() ? ' Se preferir, dá pra ajudar com qualquer valor via Pix.' : ''}</p></div></div>
     <div class="filtros" id="filtros"></div>
     <div id="grade"></div>
    </section>
 
    <section class="rsvp" id="presenca">
-    <div><h2>Você vem?</h2><p>Confirme sua presença pra gente se organizar com carinho.${l.data_evento ? ' Responda até uns dias antes, tá?' : ''}</p></div>
+    <div><p class="rot">r.s.v.p.</p><h2>Você vem?</h2><p>Confirme sua presença pra gente se organizar com carinho.${l.data_evento ? ' Responda até uns dias antes, tá?' : ''}</p></div>
     <form id="frsvp" autocomplete="on">
      <label class="f tudo">seu nome<input name="nome" required autocomplete="name" placeholder="nome e sobrenome"></label>
      <div class="tudo sn" role="group" aria-label="você vai?"><button type="button" class="on" data-vai="1">vou sim!</button><button type="button" data-vai="0">não vou poder</button></div>
@@ -100,7 +95,7 @@ function desenharPresentes() {
   const fn = filtro.startsWith('c:') ? (p => p.categoria === filtro.slice(2)) : (F[filtro] || F.todos);
   const lista = P.filter(fn);
   document.getElementById('grade').innerHTML = !P.length
-    ? '<div class="vazio">Os noivos ainda estão montando a lista. Volte daqui a pouquinho ♡</div>'
+    ? '<div class="vazio">Os noivos ainda estão montando a lista. Volte daqui a pouquinho.</div>'
     : lista.length ? `<div class="grade">${lista.map(cartao).join('')}</div>` : '<div class="vazio">Nada nesse filtro.</div>';
 }
 
@@ -110,7 +105,7 @@ function cartao(p) {
   if (p.tipo === 'vaquinha') {
     const t = Number(p.valor) || 1, c = Number(p.confirmado), pe = Number(p.pendente);
     info = `<span class="pr"><b>${brl(c)}</b> de ${brl(p.valor)}</span><div class="barra" title="${Math.round(c / t * 100)}%"><i style="width:${Math.min(100, c / t * 100)}%"></i><i class="p" style="width:${Math.min(100 - Math.min(100, c / t * 100), pe / t * 100)}%"></i></div>`;
-    rot = vaqCompleta(p) ? 'completa ♡' : 'contribuir';
+    rot = vaqCompleta(p) ? 'completa' : 'contribuir';
   } else {
     const resta = p.quantidade - p.escolhidos;
     info = `<span class="pr">${p.valor ? `<b>${brl(p.valor)}</b>` : ''}${p.quantidade > 1 ? `${p.valor ? ' · ' : ''}${resta > 0 ? `faltam ${resta} de ${p.quantidade}` : 'todos escolhidos'}` : ''}</span>`;
@@ -133,8 +128,8 @@ function abrir(id) {
     ${p.valor ? `<p class="pr">valor de referência: <b>${brl(p.valor)}</b></p>` : ''}
     ${p.descricao ? `<p class="desc">${esc(p.descricao)}</p>` : ''}
     <div class="bts">
-     ${feito ? '<p class="nota" style="text-align:center">Esse presente já foi escolhido ♡</p>' : `
-     ${safeUrl(p.link) ? `<a class="btn sec" href="${esc(p.link)}" target="_blank" rel="noopener">${IC.loja} ${p.tipo === 'link' ? 'ver na loja' : 'ver onde encontrar'}</a>` : ''}
+     ${feito ? '<p class="nota" style="text-align:center">Esse presente já foi escolhido.</p>' : `
+     ${safeUrl(p.link) ? `<a class="btn sec" href="${esc(p.link)}" target="_blank" rel="noopener">${p.tipo === 'link' ? 'ver na loja' : 'ver onde encontrar'} ↗</a>` : ''}
      <button class="btn" data-acao="reservar">vou dar esse presente</button>
      ${temPix() && p.valor ? `<button class="btn sec" data-acao="pix">prefiro mandar o valor por Pix</button>` : ''}`}
     </div></div>`, {
@@ -156,7 +151,7 @@ function abrirVaquinha(p, topo) {
     ${p.descricao ? `<p class="desc">${esc(p.descricao)}</p>` : ''}
     <p class="pr" style="margin-top:12px"><b>${brl(c)}</b> de ${brl(t)}${pe ? ` · ${brl(pe)} a confirmar` : ''}</p>
     <div class="barra"><i style="width:${Math.min(100, c / (t || 1) * 100)}%"></i><i class="p" style="width:${Math.min(100 - Math.min(100, c / (t || 1) * 100), pe / (t || 1) * 100)}%"></i></div>
-    ${temPix() ? `<p style="margin-top:18px;font-weight:500">Com quanto você quer ajudar?</p>
+    ${temPix() ? `<p class="pergunta">Com quanto você quer ajudar?</p>
     <div class="valores">${sug.map(v => `<button type="button" data-v="${v}">${brl(v).replace(',00', '')}</button>`).join('')}</div>
     <label class="f" style="margin-top:10px">outro valor<input id="vOutro" inputmode="decimal" placeholder="R$ 0,00"></label>
     <p class="erro" id="verr" hidden></p>
@@ -182,7 +177,7 @@ function telaPix(box, fechar, p, valor) {
   box.querySelector('#corpo').innerHTML = `<h3>Pix de ${brl(valor)}</h3>
    <p class="pr">${esc(p.nome)} · para ${esc(l.pix_nome)}</p>
    <div class="pixbox">${qrSvg(cod, 230)}<div class="cod">${esc(cod)}</div>
-    <button class="btn" style="width:100%;margin-top:12px" data-copiar>${IC.copiar} copiar código Pix</button></div>
+    <button class="btn" style="width:100%;margin-top:12px" data-copiar>copiar código Pix</button></div>
    <ol class="passos"><li>Abra o app do seu banco e escolha <b>Pix copia e cola</b> (ou leia o QR code).</li><li>Cole o código e confira o valor e o nome de quem recebe.</li><li>Depois de pagar, volte aqui e toque em “já fiz o Pix”.</li></ol>
    <div class="bts"><button class="btn sec" data-pago>já fiz o Pix</button></div>`;
   box.querySelector('[data-copiar]').onclick = async () => toast(await copiar(cod) ? 'código copiado! agora cole no app do banco' : 'não consegui copiar. segure o código pra copiar.');
@@ -206,7 +201,7 @@ function formNome(box, fechar, p, metodo, valor) {
     const { error } = await sb.rpc('reservar', { p_presente: p.id, p_nome: f.nome.value.trim(), p_mensagem: f.mensagem.value.trim(), p_contato: '', p_valor: valor, p_metodo: metodo });
     btn.disabled = false;
     if (error) { const er = box.querySelector('#ferr'); er.textContent = msgErro(error); er.hidden = false; return; }
-    box.querySelector('#corpo').innerHTML = `<div class="obg">${ANEIS}<h3>Obrigada!</h3><p>${metodo === 'pix' ? 'Os noivos vão confirmar assim que o Pix cair.' : 'Seu presente ficou marcado na lista.'}</p>${D.lista.mensagem ? `<p style="font-family:var(--serif);font-size:20px;color:var(--navy);margin-top:12px;font-style:italic">${esc(D.lista.mensagem)}</p>` : ''}<div class="bts"><button class="btn" data-fechar>voltar pra lista</button></div></div>`;
+    box.querySelector('#corpo').innerHTML = `<div class="obg">${ANEIS}<h3>Obrigada!</h3><p>${metodo === 'pix' ? 'Os noivos vão confirmar assim que o Pix cair.' : 'Seu presente ficou marcado na lista.'}</p>${D.lista.mensagem ? `<p class="msg">${esc(D.lista.mensagem)}</p>` : ''}<div class="bts"><button class="btn" data-fechar>voltar pra lista</button></div></div>`;
     box.querySelector('.top img')?.remove();
     try { D = await carregar(); desenharPresentes(); } catch (x) {}
   };
@@ -226,7 +221,7 @@ function ligarRsvp() {
     const { error } = await sb.rpc('confirmar_presenca', { p_slug: slug, p_nome: f.nome.value.trim(), p_vai: vai, p_pessoas: vai ? Math.max(1, parseInt(f.pessoas.value) || 1) : 0, p_mensagem: f.mensagem.value.trim(), p_contato: f.contato.value.trim() });
     btn.disabled = false;
     if (error) { er.textContent = msgErro(error); er.hidden = false; return; }
-    f.innerHTML = `<div class="ok"><h3>${vai ? 'Oba, te esperamos!' : 'Obrigada por avisar ♡'}</h3><p>${vai ? 'Sua presença foi confirmada.' : 'Vamos sentir sua falta.'}</p></div>`;
+    f.innerHTML = `<div class="ok"><h3>${vai ? 'Oba, te esperamos!' : 'Obrigada por avisar.'}</h3><p>${vai ? 'Sua presença foi confirmada.' : 'Vamos sentir sua falta.'}</p></div>`;
   };
 }
 
