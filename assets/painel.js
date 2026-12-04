@@ -19,7 +19,6 @@ const IC = {
   busca: sv('<circle cx="11" cy="11" r="7"/><path d="m20 20-3.5-3.5"/>'),
   foto: sv('<rect x="3" y="5" width="18" height="14" rx="2"/><circle cx="9" cy="10" r="2"/><path d="m21 16-5-5-8 8"/>'),
 };
-const ANEIS = `<svg class="aneis" viewBox="0 0 200 140" fill="none" stroke="currentColor" stroke-width="2"><circle cx="78" cy="78" r="48"/><circle cx="122" cy="78" r="48"/><path d="M110 24l12-14 12 14-12 10z"/></svg>`;
 
 const NAV = [['inicio', 'início'], ['presentes', 'presentes'], ['movimentacoes', 'quem deu o quê'], ['presencas', 'presenças'], ['evento', 'evento e lista']];
 const TIPOS_LISTA = ['chá de panela', 'chá de casa nova', 'chá bar', 'casamento', 'noivado', 'aniversário', 'outro'];
@@ -74,8 +73,7 @@ function telaEntrar(modo = 'entrar') {
   const criar = modo === 'criar';
   root.innerHTML = `<div class="login"><div class="box">
     <div class="arte"><div><p>painel dos noivos</p><h1>Sua lista,<br>do seu jeito.</h1></div>
-      <p>Presentes, vaquinhas, Pix sem taxa e confirmações de presença num lugar só.</p>
-      <svg viewBox="0 0 200 140" fill="none" stroke="#fff" stroke-width="2"><circle cx="78" cy="78" r="48"/><circle cx="122" cy="78" r="48"/><path d="M110 24l12-14 12 14-12 10z"/></svg></div>
+      <p>Presentes, vaquinhas, Pix sem taxa e confirmações de presença num lugar só.</p></div>
     <form id="fl" autocomplete="on">
       <h2>${criar ? 'Criar conta' : 'Entrar'}</h2>
       <label class="f">e-mail<input type="email" name="email" required autocomplete="email"></label>
@@ -129,7 +127,7 @@ function desenhar() {
   const pend = RES.filter(r => r.status === 'pendente').length;
   root.innerHTML = `<div class="app">
    <nav class="side" aria-label="menu">
-    <div class="mono" title="${esc(L.casal)}">${esc(ini(L.casal.replace(/&|e /g, ' ')) || 'L')}</div>
+    <div class="mono" title="${esc(L.casal)}">${esc(ini(L.casal.replace(/&|e /g, ' ')) || 'L')}</div><div class="marca-side"><b>${esc(L.casal)}</b><small>painel dos noivos</small></div><span class="grupo">menu</span>
     ${NAV.map(([k, t]) => `<a href="#${k}" class="${k === rota ? 'on' : ''}" aria-label="${t}">${IC[k]}<span class="tip">${t}${k === 'movimentacoes' && pend ? ` · ${pend} pix pra conferir` : ''}</span></a>`).join('')}
     <a href="${esc(urlLista(L))}" target="_blank" rel="noopener" aria-label="ver a lista">${IC.abrir}<span class="tip">ver a lista como convidado</span></a>
     <button class="fim" data-a="sair" aria-label="sair">${IC.sair}<span class="tip">sair</span></button>
@@ -189,8 +187,8 @@ PAG.inicio = () => {
   return `<div class="grid"><div>
    <div class="sec"><h2>Arrecadação</h2><a href="#movimentacoes">ver tudo</a></div>
    <div class="cards">
-    <div class="cartao escuro">${ANEIS}<span class="rot">recebido via Pix · confirmado</span><span class="val">${brl(conf)}</span><div class="pe"><span>${nConf} ${nConf === 1 ? 'contribuição' : 'contribuições'}</span><span>${esc(L.tipo)}</span></div></div>
-    <div class="cartao claro">${ANEIS}<span class="rot muted">Pix aguardando você conferir</span><span class="val">${brl(pend)}</span><div class="pe"><span class="muted">${nPend} ${nPend === 1 ? 'pix pendente' : 'pix pendentes'}</span>${nPend ? '<a class="btn peq" href="#movimentacoes" data-a="ver-pend">conferir</a>' : ''}</div></div>
+    <div class="cartao escuro"><span class="rot">recebido via Pix · confirmado</span><span class="val">${brl(conf)}</span><div class="pe"><span>${nConf} ${nConf === 1 ? 'contribuição' : 'contribuições'}</span><span>${esc(L.tipo)}</span></div></div>
+    <div class="cartao claro"><span class="rot muted">Pix aguardando você conferir</span><span class="val">${brl(pend)}</span><div class="pe"><span class="muted">${nPend} ${nPend === 1 ? 'pix pendente' : 'pix pendentes'}</span>${nPend ? '<a class="btn peq" href="#movimentacoes" data-a="ver-pend">conferir</a>' : ''}</div></div>
    </div>
    <div class="acoes">
     <button class="acao dest" data-a="novo-presente"><i>${IC.mais}</i>novo presente</button>
@@ -204,9 +202,9 @@ PAG.inicio = () => {
   </div>
   <aside class="lado">
    <h2>Presentes</h2>
-   <div class="donut"><svg width="190" height="190" viewBox="0 0 190 190"><circle cx="95" cy="95" r="70" fill="none" stroke="#dfe8f6" stroke-width="22"/><circle cx="95" cy="95" r="70" fill="none" stroke="#16233f" stroke-width="22" stroke-linecap="round" stroke-dasharray="${(C * frac).toFixed(1)} ${C.toFixed(1)}" transform="rotate(-90 95 95)" ${frac ? '' : 'opacity="0"'}/></svg>
+   <div class="donut"><svg width="190" height="190" viewBox="0 0 190 190"><circle cx="95" cy="95" r="70" fill="none" stroke="#efe8da" stroke-width="22"/><circle cx="95" cy="95" r="70" fill="none" stroke="#17150f" stroke-width="22" stroke-linecap="round" stroke-dasharray="${(C * frac).toFixed(1)} ${C.toFixed(1)}" transform="rotate(-90 95 95)" ${frac ? '' : 'opacity="0"'}/></svg>
     <div class="meio"><small>escolhidos</small><b>${escolh}/${totalU}</b></div></div>
-   <div class="leg"><span><i style="background:#16233f"></i>já escolhidos</span><span><i style="background:#dfe8f6"></i>disponíveis</span></div>
+   <div class="leg"><span><i style="background:#17150f"></i>já escolhidos</span><span><i style="background:#efe8da"></i>disponíveis</span></div>
    <h2 style="font-size:20px">Vaquinhas</h2>
    ${vaqs.map(p => { const c = tot(RES, r => r.presente_id === p.id && r.status === 'confirmado'), pe = tot(RES, r => r.presente_id === p.id && r.status === 'pendente'), t = Number(p.valor) || 1;
      return `<div class="vaq"><div class="ic">${safeUrl(p.foto_url) ? `<img src="${esc(p.foto_url)}" alt="">` : IC.pix}</div><div class="tx"><b>${esc(p.nome)}</b><small>${brl(c)} de ${brl(p.valor)}</small><div class="barra"><i style="width:${Math.min(100, c / t * 100)}%"></i><i class="p" style="width:${Math.min(100 - Math.min(100, c / t * 100), pe / t * 100)}%"></i></div></div><span class="pc">${Math.round(c / t * 100)}%</span></div>`; }).join('') || '<p class="nota" style="padding:10px 0">nenhuma vaquinha ainda.</p>'}
