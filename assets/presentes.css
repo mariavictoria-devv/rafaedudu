@@ -89,7 +89,7 @@
 .pz .linha:last-child,.pz .linha:has(+ :not(.linha)){border-bottom:none;border-radius:0 0 22px 22px}
 .pz .cab+.linha:last-child,.pz .cab+.linha:has(+ :not(.linha)){border-radius:22px}
 .pz .mov{grid-template-columns:minmax(0,1.5fr) minmax(0,1.3fr) 110px 120px 110px}
-.pz .mov.comacoes{grid-template-columns:minmax(0,1.4fr) minmax(0,1.2fr) 120px 130px 100px 210px}
+.pz .mov.comacoes{grid-template-columns:minmax(0,1.4fr) minmax(0,1.2fr) 120px 130px 100px 260px}
 .pz .acts{display:flex;gap:6px;justify-content:flex-end;flex-wrap:wrap}
 .pz .quem{display:flex;align-items:center;gap:12px}
 .pz .ini{width:38px;height:38px;border-radius:50%;display:grid;place-items:center;font-weight:600;font-size:12.5px;flex:none;background:var(--field);color:var(--ink)}

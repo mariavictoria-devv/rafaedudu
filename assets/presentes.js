@@ -164,6 +164,9 @@ const linhaMov = (r, acoes) => `<div class="linha mov ${acoes ? 'comacoes' : ''}
  </div>`;
 const acoesMov = r => {
   const b = (a, t, c = 'claro') => `<button class="btn peq ${c}" data-a="${a}" data-id="${r.id}">${t}</button>`;
+  return b('editar-res', 'editar') + acoesStatus(r, b);
+};
+const acoesStatus = (r, b) => {
   if (r.status === 'pendente') return b('st-confirmado', 'recebi o pix', '') + b('st-cancelado', 'não caiu');
   if (r.status === 'reservado') return b('st-cancelado', 'cancelar');
   if (r.status === 'confirmado') return b(r.metodo === 'pix' ? 'st-pendente' : 'st-reservado', 'desfazer');
@@ -226,7 +229,7 @@ PAG.presentes = () => {
     else info = `<span class="info">${p.valor ? brl(p.valor) + ' · ' : ''}${usados(p)} de ${p.quantidade} ${p.quantidade === 1 ? 'escolhido' : 'escolhidos'}${p.categoria ? ' · ' + esc(p.categoria) : ''}</span>`;
     return `<div class="pres ${p.ativo ? '' : 'off'}"><div class="ft">${safeUrl(p.foto_url) ? `<img src="${esc(p.foto_url)}" alt="" loading="lazy">` : IC.presentes}<span class="tp">${TIPO_PRES[p.tipo]}</span></div>
       <div class="cp"><h3>${esc(p.nome) || 'sem nome'}</h3>${info}
-       <div class="bt"><button class="btn peq" data-a="editar-presente" data-id="${p.id}">editar</button><button class="btn peq claro" data-a="ativo" data-id="${p.id}">${p.ativo ? 'ocultar' : 'mostrar'}</button><button class="btn peq perigo" data-a="del-pres" data-id="${p.id}">excluir</button></div></div></div>`;
+       <div class="bt"><button class="btn peq" data-a="editar-presente" data-id="${p.id}">editar</button><button class="btn peq claro" data-a="dar-presente" data-id="${p.id}">${p.tipo === 'vaquinha' ? 'registrar pix' : 'marcar como dado'}</button><button class="btn peq claro" data-a="ativo" data-id="${p.id}">${p.ativo ? 'ocultar' : 'mostrar'}</button><button class="btn peq perigo" data-a="del-pres" data-id="${p.id}">excluir</button></div></div></div>`;
   };
   return `<div class="titulo"><div><h2>Presentes</h2><p>${PRES.length} na lista · ${PRES.filter(p => p.tipo === 'vaquinha').length} vaquinhas</p></div><button class="btn" data-a="novo-presente">${IC.mais} novo presente</button></div>
    <div class="filtros">${Object.keys(F).map(k => `<button class="chip ${fPres === k ? 'on' : ''}" data-a="fpres" data-v="${k}">${nomesF[k]}<span>${PRES.filter(F[k]).length}</span></button>`).join('')}</div>
@@ -237,7 +240,7 @@ PAG.movimentacoes = () => {
   const S = { todos: () => true, pendente: r => r.status === 'pendente', confirmado: r => r.status === 'confirmado', reservado: r => r.status === 'reservado', cancelado: r => r.status === 'cancelado' };
   const nomes = { todos: 'todas', pendente: 'pix pra conferir', confirmado: 'confirmadas', reservado: 'vão dar o presente', cancelado: 'canceladas' };
   const lista = RES.filter(S[fMov]).filter(r => filtraBusca(r, r.nome, nomePres(r.presente_id), r.mensagem));
-  return `<div class="titulo"><div><h2>Quem deu o quê</h2><p>Quando um Pix cair na sua conta, clique em “recebi o pix”. Até lá ele fica pendente.</p></div><button class="btn claro" data-a="exportar">${IC.copiar} copiar tudo</button></div>
+  return `<div class="titulo"><div><h2>Quem deu o quê</h2><p>Quando um Pix cair na sua conta, clique em “recebi o pix”. Até lá ele fica pendente.</p></div><div style="display:flex;gap:8px;flex-wrap:wrap"><button class="btn claro" data-a="exportar">${IC.copiar} copiar tudo</button><button class="btn" data-a="nova-res">${IC.mais} registrar presente</button></div></div>
    <div class="filtros">${Object.keys(S).map(k => `<button class="chip ${fMov === k ? 'on' : ''}" data-a="fmov" data-v="${k}">${nomes[k]}<span>${RES.filter(S[k]).length}</span></button>`).join('')}</div>
    <div class="cab mov comacoes"><span>quem</span><span class="c2">presente</span><span class="c3">quando</span><span>situação</span><span style="text-align:right">valor</span><span></span></div>
    ${lista.map(r => linhaMov(r, true)).join('') || '<div class="vazio">nada por aqui.</div>'}`;
@@ -434,6 +437,56 @@ function abrirPresente(id) {
   } });
 }
 
+// os próprios noivos anotam quem deu o quê (mesmas informações que o convidado preenche na lista)
+function abrirReserva(resId, presId) {
+  const r = resId ? { ...RES.find(x => x.id === resId) } : { presente_id: presId || '', nome: '', contato: '', mensagem: '', valor: '', metodo: '', status: '' };
+  const pres = PRES.filter(p => p.ativo || p.id === r.presente_id);
+  if (!pres.length) { toast('cadastre um presente primeiro'); return; }
+  if (!r.presente_id) r.presente_id = pres[0].id;
+  modal(`<h3>${resId ? 'Editar' : 'Registrar presente'}</h3>
+   <p class="nota" style="margin:6px 0 14px">Anote aqui quem deu o presente. Ele passa a aparecer como escolhido na lista dos convidados.</p>
+   <form id="fr" class="form">
+    <label class="f tudo">presente<select name="presente_id">${pres.map(p => `<option value="${p.id}" ${p.id === r.presente_id ? 'selected' : ''}>${esc(p.nome || 'sem nome')}${p.tipo === 'vaquinha' ? ' (vaquinha)' : ''}</option>`).join('')}</select></label>
+    <label class="f tudo">nome de quem deu<input name="nome" required value="${esc(r.nome)}" placeholder="nome e sobrenome"></label>
+    <label class="f">telefone (opcional)<input name="contato" value="${esc(r.contato)}" inputmode="tel"></label>
+    <label class="f" data-forma>como vai dar<select name="metodo"><option value="loja">vai comprar o presente</option><option value="pix">pix</option></select></label>
+    <label class="f" data-valor>valor<input name="valor" value="${r.valor != null && r.valor !== '' ? String(r.valor).replace('.', ',') : ''}" inputmode="decimal" placeholder="0,00"></label>
+    <label class="f">situação<select name="status"></select></label>
+    <label class="f tudo">recado pros noivos (opcional)<textarea name="mensagem">${esc(r.mensagem)}</textarea></label>
+    <div class="macts tudo"><button type="button" class="btn claro" data-fechar>cancelar</button><button class="btn" type="submit">${IC.check} salvar</button></div>
+   </form>`, { largura: 620, onOpen: (box, fechar) => {
+    const f = box.querySelector('#fr');
+    const OP = { loja: [['reservado', 'vai dar'], ['confirmado', 'já recebi'], ['cancelado', 'cancelado']], pix: [['confirmado', 'pix recebido'], ['pendente', 'pix pra conferir'], ['cancelado', 'cancelado']] };
+    const ajustar = () => {
+      const p = PRES.find(x => x.id === f.presente_id.value), vaq = p && p.tipo === 'vaquinha';
+      if (vaq) f.metodo.value = 'pix';
+      box.querySelector('[data-forma]').hidden = vaq;
+      const pix = f.metodo.value === 'pix';
+      box.querySelector('[data-valor]').hidden = !pix; f.valor.required = pix;
+      const atual = f.status.value || r.status;
+      f.status.innerHTML = OP[f.metodo.value].map(([v, t]) => `<option value="${v}" ${v === atual ? 'selected' : ''}>${t}</option>`).join('');
+    };
+    f.metodo.value = r.metodo || 'loja';
+    f.presente_id.onchange = ajustar; f.metodo.onchange = () => { f.status.value = ''; ajustar(); };
+    ajustar();
+    f.onsubmit = async e => {
+      e.preventDefault();
+      const p = PRES.find(x => x.id === f.presente_id.value), pix = f.metodo.value === 'pix';
+      const d = { presente_id: p.id, nome: f.nome.value.trim().slice(0, 120), contato: f.contato.value.trim().slice(0, 120), mensagem: f.mensagem.value.trim().slice(0, 1000),
+        metodo: pix ? 'pix' : 'loja', status: f.status.value, valor: pix ? num(f.valor.value) : (p.valor ?? null) };
+      if (!d.nome) { toast('escreva o nome'); return; }
+      if (pix && !(d.valor > 0)) { toast('coloque o valor do pix'); return; }
+      if (!pix && d.status !== 'cancelado' && p.tipo !== 'vaquinha') {
+        const usados = RES.filter(x => x.presente_id === p.id && x.status !== 'cancelado' && x.id !== resId).length;
+        if (usados >= p.quantidade && !confirm('Esse presente já está todo escolhido. Quer registrar mesmo assim?')) return;
+      }
+      const q = resId ? await sb.from('reservas').update(d).eq('id', resId) : await sb.from('reservas').insert({ ...d, lista_id: L.id });
+      if (q.error) { toast(msgErro(q.error)); return; }
+      fechar(); toast(resId ? 'atualizado' : 'presente registrado ♡'); await recarregar();
+    };
+  } });
+}
+
 async function enviarFoto(arq) {
   const blob = await reduzir(arq, 1100);
   const caminho = `${sess.user.id}/${Date.now()}-${Math.random().toString(36).slice(2, 8)}.jpg`;
@@ -483,6 +536,9 @@ document.addEventListener('click', async e => {
   if (a === 'pdf') { exportarPresentes(); toast('na janela que abrir, escolha “salvar como PDF”'); return; }
   if (a === 'novo-presente') return abrirPresente(null);
   if (a === 'editar-presente') return abrirPresente(id);
+  if (a === 'dar-presente') return abrirReserva(null, id);
+  if (a === 'nova-res') return abrirReserva(null, null);
+  if (a === 'editar-res') return abrirReserva(id, null);
   if (a === 'fpres') { fPres = b.dataset.v; return desenhar(); }
   if (a === 'fmov') { fMov = b.dataset.v; return desenhar(); }
   if (a === 'ver-pend') { fMov = 'pendente'; return; }
