@@ -351,6 +351,8 @@ const base=seed();
 const cacheKey=()=>'planejamento-'+(sess?sess.user.id:'');
 function migrate(){
  (S.padrinhos||[]).forEach(p=>{if(p.cor===undefined){p.cor='#8aa6b8';p.usar=p.usar||'';p.evitar=p.evitar||'';p.caixa=p.caixa||'';p.carta=!!p.carta;p.caixaPronta=!!p.caixaPronta;p.pedido=p.status==='convidado'||p.status==='aceitou'}});
+ const GJ={'pais da noiva':'família da noiva','pais do noivo':'família do noivo','amigos do pai da noiva':'família da noiva'};
+ (S.convidados||[]).forEach(c=>{if(GJ[c.grupo])c.grupo=GJ[c.grupo]});
  if(!S.mesas)S.mesas=[];
  if(!S.mesasOk){const by={};S.mesas.forEach(m=>by[m.nome]=m);
   S.convidados.forEach(c=>{const n=String(c.mesa||'').trim();if(!n||c.mesaId)return;if(!by[n]){by[n]={id:uid(),nome:n,lugares:0,obs:''};S.mesas.push(by[n])}c.mesaId=by[n].id});
@@ -528,7 +530,7 @@ P.inicio={nav:'início',
 const pageHead=(of,title,stats)=>`<div class="pagehead"><h1>${title}</h1><div class="stats" id="stats">${stats}</div></div>`;
 const stat=(v,l)=>`<div class="stat"><b>${v}</b><span class="mono">${l}</span></div>`;
 
-const GRUPOS=['noivos','pais da noiva','pais do noivo','família da noiva','família do noivo','amigos da noiva','amigos do noivo','amigos do pai da noiva','amigos em comum','igreja','trabalho','outros'];
+const GRUPOS=['noivos','família da noiva','família do noivo','amigos da noiva','amigos do noivo','amigos em comum','igreja','trabalho','outros'];
 const COLS_CONV=[{k:'nome',l:'nome',ph:'nome',w:'25%'},{k:'lado',l:'lado',t:'sel',o:['dos dois','da noiva','do noivo'],w:'95px'},{k:'grupo',l:'grupo',t:'sel',o:GRUPOS},{k:'prioridade',l:'prioridade',t:'sel',o:['—','A','B','C']},{k:'tipo',l:'idade',t:'sel',o:['adulto','criança']},{k:'contato',l:'contato',ph:'telefone',w:'130px'},{k:'convite',l:'convite',t:'chk'},{k:'presenca',l:'presença',t:'sel',o:['pendente','confirmado','não vai'],w:'115px'},{k:'restricao',l:'restrição',ph:'—'},{k:'mesa',l:'mesa',ph:'—',w:'150px'}];
 const BLANKF=()=>({q:'',grupo:'todos',lado:'todos',presenca:'todas',prio:'todas',ord:'manual'});
 let F=BLANKF();
