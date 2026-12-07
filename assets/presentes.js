@@ -367,7 +367,7 @@ function exportarPresentes() {
 
 /* ---------- presente: criar / editar ---------- */
 // quando a loja bloqueia a leitura, ela devolve só o próprio nome; aí o nome do produto sai do link
-const nomeGenerico = t => /^(mercado ?libre|mercado ?livre|amazon(\.com)?(\.br)?|shopee( brasil)?|magazine ?luiza|magalu|americanas|casas bahia|carrefour|submarino|shein|aliexpress|kabum!?|error|erro|entrar|login)$|n[ãa]o foi poss[íi]vel|p[áa]gina n[ãa]o encontrada|page not found|access denied|robot check|captcha|just a moment|attention required/i.test(String(t).trim()) || String(t).trim().length < 4;
+const nomeGenerico = t => /^(mercado ?libre|mercado ?livre|amazon(\.com)?(\.br)?|shopee( brasil)?|magazine ?luiza|magalu|americanas|casas bahia|carrefour|submarino|shein|aliexpress|kabum!?|error|erro|entrar|login)$|n[ãa]o (foi|[ée]) poss[íi]vel|verification|verifica[çc][ãa]o|acessar a p[áa]gina|blocked|bloquead|unavailable|indispon[íi]vel|p[áa]gina n[ãa]o encontrada|page not found|access denied|robot check|captcha|just a moment|attention required/i.test(String(t).trim()) || String(t).trim().length < 4 || /^(shopee( brasil)?|mercado ?li[vb]re|amazon(\.com)?(\.br)?|magazine ?luiza|magalu|americanas|casas bahia|aliexpress|shein)\s*[|\-–:]/i.test(String(t).trim());
 function nomeDoLink(link) {
   let u; try { u = new URL(link); } catch (e) { return ''; }
   let melhor = '';

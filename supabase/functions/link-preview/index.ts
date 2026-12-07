@@ -67,8 +67,9 @@ function jsonLd(html: string): Partial<Dados> {
 }
 
 // títulos que não são do produto (nome da loja, página de bloqueio, erro…)
-const GENERICO = /^(mercado ?libre|mercado ?livre|amazon(\.com)?(\.br)?|shopee( brasil)?|magazine ?luiza|magalu|americanas|casas bahia|carrefour|submarino|shein|aliexpress|kabum!?|leroy merlin|tok ?& ?stok|westwing|camicado|extra|ponto|fast ?shop|netshoes|centauro|mobly|madeiramadeira|zara|renner|riachuelo|c ?& ?a|error|erro|entrar|login|sign in|404|403)$|n[ãa]o foi poss[íi]vel|p[áa]gina n[ãa]o encontrada|page not found|access denied|acesso negado|robot check|are you a (robot|human)|captcha|attention required|just a moment|security check|fa[çc]a (o )?login/i;
-const generico = (t: string) => !t || t.trim().length < 4 || GENERICO.test(t.trim());
+const GENERICO = /^(mercado ?libre|mercado ?livre|amazon(\.com)?(\.br)?|shopee( brasil)?|magazine ?luiza|magalu|americanas|casas bahia|carrefour|submarino|shein|aliexpress|kabum!?|leroy merlin|tok ?& ?stok|westwing|camicado|extra|ponto|fast ?shop|netshoes|centauro|mobly|madeiramadeira|zara|renner|riachuelo|c ?& ?a|error|erro|entrar|login|sign in|404|403)$|n[ãa]o (foi|[ée]) poss[íi]vel|verification|verifica[çc][ãa]o|acessar a p[áa]gina|blocked|bloquead|unavailable|indispon[íi]vel|p[áa]gina n[ãa]o encontrada|page not found|access denied|acesso negado|robot check|are you a (robot|human)|captcha|attention required|just a moment|security check|fa[çc]a (o )?login/i;
+const LOJA_NO_COMECO = /^(shopee( brasil)?|mercado ?li[vb]re|amazon(\.com)?(\.br)?|magazine ?luiza|magalu|americanas|casas bahia|aliexpress|shein)\s*[|\-–:]/i;
+const generico = (t: string) => !t || t.trim().length < 4 || GENERICO.test(t.trim()) || LOJA_NO_COMECO.test(t.trim());
 
 function lerPagina(html: string): Dados {
   const ld = jsonLd(html);
@@ -132,12 +133,12 @@ async function mercadoLivre(u: URL): Promise<Dados | null> {
   };
   if (prod) {
     const d = await tentar('/products/' + prod[1]);
-    if (d && d.name) return { titulo: d.name, imagem: d.pictures?.[0]?.url || '', preco: normPreco(d.buy_box_winner?.price), descricao: '' };
+    if (d && d.name && !generico(d.name)) return { titulo: d.name, imagem: d.pictures?.[0]?.url || '', preco: normPreco(d.buy_box_winner?.price), descricao: '' };
   }
   if (item) {
     const id = item[2] ? 'MLB' + item[2] : item[1];
     const d = await tentar('/items/' + id);
-    if (d && d.title) return { titulo: d.title, imagem: d.pictures?.[0]?.secure_url || d.thumbnail || '', preco: normPreco(d.price), descricao: '' };
+    if (d && d.title && !generico(d.title)) return { titulo: d.title, imagem: d.pictures?.[0]?.secure_url || d.thumbnail || '', preco: normPreco(d.price), descricao: '' };
   }
   return null;
 }
@@ -166,6 +167,7 @@ Deno.serve(async (req) => {
     if (melhor.titulo && melhor.imagem && melhor.preco) break;
   }
   if (!melhor.titulo || !melhor.preco) { const ml = await mercadoLivre(final).catch(() => null) || await mercadoLivre(u).catch(() => null); if (ml) juntar(ml); }
-  if (!melhor.titulo) melhor.titulo = nomeDoLink(final) || nomeDoLink(u);
+  if (generico(melhor.titulo)) melhor = { titulo: '', imagem: '', preco: null, descricao: '' };
+  if (!melhor.titulo) melhor.titulo = nomeDoLink(u) || nomeDoLink(final);
   return json(melhor);
 });
