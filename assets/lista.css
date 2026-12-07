@@ -127,6 +127,19 @@ h1,h2,h3{font-family:var(--serif);font-weight:400;color:var(--ink);line-height:1
 .rsvp .ok{grid-column:1/-1;text-align:center;padding:30px 10px}
 .rsvp .ok h3{font-size:38px}
 .rsvp .ok p{margin:8px auto 0}
+.rsvp .intro{margin:0;max-width:none;font-size:14.5px}
+.rsvp .oi{display:flex;align-items:center;justify-content:space-between;gap:10px;font-size:16px;color:var(--ink)}
+.rsvp .link{background:none;border:0;padding:4px 0;color:var(--muted);font-size:13.5px;text-decoration:underline;text-underline-offset:3px;cursor:pointer;justify-self:center}
+.rsvp .acomp{display:grid;grid-template-columns:1fr 1fr;gap:12px;background:rgba(var(--rgb),.035);border-radius:var(--r-md);padding:14px}
+.rsvp .acomp[hidden]{display:none}
+.rsvp .acomp .rot{grid-column:1/-1;margin:0;max-width:none;font-size:14px;font-weight:600;color:var(--ink)}
+.rsvp .acomp .rot small{font-weight:400;color:var(--muted)}
+.rsvp .acomp input{background:#fff}
+.rsvp .feito .ok{padding:18px 6px 6px}
+.rsvp .selo-ok{display:inline-block;background:var(--ink);color:var(--sobre-ink);border-radius:999px;padding:6px 14px;font-size:12.5px;font-weight:600;letter-spacing:.02em}
+.rsvp .feito h3{margin-top:14px}
+.rsvp .rec{font-style:italic}
+.rsvp .feito .btn.claro{border:1.5px solid rgba(var(--rgb),.15)}
 
 label.f{display:flex;flex-direction:column;gap:6px;font-size:13px;color:var(--muted);font-weight:500}
 label.f input,label.f textarea,label.f select{background:rgba(var(--rgb),.045);border:1.5px solid transparent;border-radius:var(--r-sm);padding:12px 14px;font-size:16px;color:var(--ink);outline:none;width:100%}
@@ -199,6 +212,7 @@ footer .ass{font-family:var(--serif);font-size:28px;color:var(--ink);font-style:
  .bemvindo{padding:24px 22px}
  .info{flex-wrap:wrap}
  .rsvp form{grid-template-columns:1fr;padding:18px}
+ .rsvp .acomp{grid-template-columns:1fr}
  .valores{grid-template-columns:1fr 1fr}
 }
 

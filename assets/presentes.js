@@ -248,10 +248,10 @@ PAG.movimentacoes = () => {
 
 PAG.presencas = () => {
   const vao = PRS.filter(p => p.vai), pess = vao.reduce((a, p) => a + p.pessoas, 0);
-  const lista = PRS.filter(p => filtraBusca(p, p.nome, p.mensagem));
+  const lista = PRS.filter(p => filtraBusca(p, p.nome, p.mensagem, (p.acompanhantes || []).join(' ')));
   return `<div class="titulo"><div><h2>Presenças</h2><p>${pess} ${pess === 1 ? 'pessoa confirmada' : 'pessoas confirmadas'} em ${vao.length} ${vao.length === 1 ? 'resposta' : 'respostas'} · ${PRS.length - vao.length} não vão</p></div><button class="btn claro" data-a="copiar-link-presenca">${IC.copiar} copiar link pra confirmar</button></div>
-   <div class="cab mov comacoes"><span>quem</span><span class="c2">recado</span><span class="c3">quando</span><span>resposta</span><span style="text-align:right">pessoas</span><span></span></div>
-   ${lista.map(p => `<div class="linha mov comacoes"><div class="quem"><span class="ini">${esc(ini(p.nome))}</span><div><b>${esc(p.nome)}</b><small>${esc(p.contato)}</small></div></div><div class="c2">${esc(p.mensagem) || '<span class="muted">—</span>'}</div><div class="dt c3">${esc(quando(p.criada_em))}</div><div><span class="pill ${p.vai ? 'confirmado' : 'cancelado'}">${p.vai ? 'vai' : 'não vai'}</span></div><div class="vl">${p.vai ? p.pessoas : '—'}</div><div class="acts"><button class="btn peq perigo" data-a="del-presenca" data-id="${p.id}">excluir</button></div></div>`).join('') || '<div class="vazio">ninguém respondeu ainda.</div>'}`;
+   <div class="cab mov comacoes"><span>quem</span><span class="c2">quem vai junto · recado</span><span class="c3">quando</span><span>resposta</span><span style="text-align:right">pessoas</span><span></span></div>
+   ${lista.map(p => `<div class="linha mov comacoes"><div class="quem"><span class="ini">${esc(ini(p.nome))}</span><div><b>${esc(p.nome)}</b><small>${esc(p.contato)}</small></div></div><div class="c2">${p.vai && (p.acompanhantes || []).length ? `<b style="font-weight:600">com ${esc(p.acompanhantes.join(', '))}</b>${p.mensagem ? '<br>' : ''}` : ''}${esc(p.mensagem) || (p.vai && (p.acompanhantes || []).length ? '' : '<span class="muted">—</span>')}</div><div class="dt c3">${esc(quando(p.criada_em))}</div><div><span class="pill ${p.vai ? 'confirmado' : 'cancelado'}">${p.vai ? 'vai' : 'não vai'}</span></div><div class="vl">${p.vai ? p.pessoas : '—'}</div><div class="acts"><button class="btn peq perigo" data-a="del-presenca" data-id="${p.id}">excluir</button></div></div>`).join('') || '<div class="vazio">ninguém respondeu ainda.</div>'}`;
 };
 
 PAG.evento = () => `<div class="titulo"><div><h2>Evento e lista</h2><p>Tudo o que aparece pros convidados.</p></div></div>
@@ -359,8 +359,8 @@ function exportarPresentes() {
         }), vazio: 'a lista ainda está vazia.' },
       { titulo: 'Quem deu o quê', colunas: ['quem', 'presente', 'quando', 'situação', 'valor', 'recado'], larguras: ['20%', '20%'],
         linhas: RES.map(r => [r.nome, nomePres(r.presente_id), quando(r.criada_em), { t: r.status === 'reservado' ? 'vai dar' : r.status, c: ST[r.status] }, r.valor ? brl(r.valor) : '', [r.mensagem, r.contato].filter(Boolean).join(' · ')]), vazio: 'ninguém escolheu presente ainda.' },
-      { titulo: 'Presenças', nota: pess + (pess === 1 ? ' pessoa confirmada' : ' pessoas confirmadas') + ' · ' + (PRS.length - vao.length) + ' não vão', colunas: ['quem', 'resposta', 'pessoas', 'recado', 'contato'], larguras: ['24%'],
-        linhas: PRS.map(p => [p.nome, p.vai ? { t: 'vai', c: 'ok' } : { t: 'não vai', c: 'no' }, p.vai ? String(p.pessoas) : '', p.mensagem, p.contato]), vazio: 'ninguém respondeu ainda.' },
+      { titulo: 'Presenças', nota: pess + (pess === 1 ? ' pessoa confirmada' : ' pessoas confirmadas') + ' · ' + (PRS.length - vao.length) + ' não vão', colunas: ['quem', 'resposta', 'pessoas', 'quem vai junto', 'recado', 'contato'], larguras: ['20%'],
+        linhas: PRS.map(p => [p.nome, p.vai ? { t: 'vai', c: 'ok' } : { t: 'não vai', c: 'no' }, p.vai ? String(p.pessoas) : '', p.vai ? (p.acompanhantes || []).join('\n') : '', p.mensagem, p.contato]), vazio: 'ninguém respondeu ainda.' },
     ],
   });
 }

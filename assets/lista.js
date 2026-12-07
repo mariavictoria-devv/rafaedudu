@@ -77,15 +77,7 @@ function desenhar() {
 
   <section class="rsvp" id="presenca">
    <div class="txt"><span class="selo-p so" style="align-self:flex-start">confirmação de presença</span><h2>Você vem?</h2><p>Confirme sua presença pra gente se organizar com carinho.${l.data_evento ? ' Responda até uns dias antes, tá?' : ''}</p></div>
-   <form id="frsvp" autocomplete="on">
-    <label class="f tudo">seu nome<input name="nome" required autocomplete="name" placeholder="nome e sobrenome"></label>
-    <div class="tudo sn" role="group" aria-label="você vai?"><button type="button" class="on" data-vai="1">vou sim!</button><button type="button" data-vai="0">não vou poder</button></div>
-    <label class="f" data-pess>quantas pessoas (com você)<input type="number" name="pessoas" min="1" max="30" value="1" inputmode="numeric"></label>
-    <label class="f">telefone (opcional)<input name="contato" autocomplete="tel" inputmode="tel"></label>
-    <label class="f tudo">recado pros noivos (opcional)<textarea name="mensagem"></textarea></label>
-    <p class="erro tudo" id="rerr" hidden></p>
-    <button class="btn tudo" type="submit">enviar resposta</button>
-   </form>
+   <div class="rbox" id="rbox"></div>
   </section>
   <footer>${l.mensagem ? `<p class="ass">${esc(l.mensagem)}</p>` : `<p class="ass">com carinho, ${esc(l.casal)}</p>`}</footer>
   </div>`;
@@ -222,21 +214,114 @@ function formNome(box, fechar, p, metodo, valor) {
 }
 
 /* ---------- presença ---------- */
-function ligarRsvp() {
-  const f = document.getElementById('frsvp'); let vai = true;
-  f.querySelectorAll('[data-vai]').forEach(b => b.onclick = () => {
-    vai = b.dataset.vai === '1';
-    f.querySelectorAll('[data-vai]').forEach(x => x.classList.toggle('on', x === b));
-    f.querySelector('[data-pess]').hidden = !vai;
-  });
+// a pessoa "entra" com nome e telefone; assim ela não confirma duas vezes e, quando volta, vê o que respondeu
+const CHAVE_RSVP = 'rsvp:' + slug;
+const soNum = t => { let d = String(t || '').replace(/\D/g, ''); if ((d.length === 12 || d.length === 13) && d.startsWith('55')) d = d.slice(2); return d; };
+const mascara = t => { const d = soNum(t).slice(0, 11); if (d.length <= 2) return d; if (d.length <= 6) return `(${d.slice(0, 2)}) ${d.slice(2)}`; if (d.length <= 10) return `(${d.slice(0, 2)}) ${d.slice(2, 6)}-${d.slice(6)}`; return `(${d.slice(0, 2)}) ${d.slice(2, 7)}-${d.slice(7)}`; };
+const semFuncao = e => e && (e.code === 'PGRST202' || /could not find the function|does not exist/i.test(e.message || ''));
+let EU = null;
+try { EU = JSON.parse(localStorage.getItem(CHAVE_RSVP)); } catch (e) {}
+const lembrar = v => { EU = v; try { v ? localStorage.setItem(CHAVE_RSVP, JSON.stringify(v)) : localStorage.removeItem(CHAVE_RSVP); } catch (e) {} };
+
+async function ligarRsvp() {
+  if (EU && EU.nome && EU.telefone) {
+    document.getElementById('rbox').innerHTML = '<form class="rform"><p class="nota tudo">carregando…</p></form>';
+    const { data, error } = await sb.rpc('minha_presenca', { p_slug: slug, p_nome: EU.nome, p_telefone: EU.telefone });
+    if (!error && data) return rsvpFeito(data);
+    if (error && !semFuncao(error)) { lembrar(null); return rsvpEntrar(); }
+    return rsvpForm(null);
+  }
+  rsvpEntrar();
+}
+
+function rsvpEntrar(aviso) {
+  const box = document.getElementById('rbox');
+  box.innerHTML = `<form class="rform" id="fentrar" autocomplete="on">
+    <p class="tudo intro">Pra começar, diga quem é você. Se voltar aqui depois, use o mesmo nome e telefone pra ver sua resposta.</p>
+    <label class="f tudo">seu nome<input name="nome" required autocomplete="name" placeholder="nome e sobrenome" value="${esc(EU?.nome || '')}"></label>
+    <label class="f tudo">seu telefone (com DDD)<input name="telefone" required autocomplete="tel" inputmode="tel" placeholder="(21) 99999-9999" value="${esc(EU?.telefone || '')}"></label>
+    <p class="erro tudo" id="rerr" ${aviso ? '' : 'hidden'}>${esc(aviso || '')}</p>
+    <button class="btn tudo" type="submit">continuar</button>
+  </form>`;
+  const f = box.querySelector('form');
+  f.telefone.oninput = () => { f.telefone.value = mascara(f.telefone.value); };
   f.onsubmit = async e => {
     e.preventDefault();
-    const btn = f.querySelector('[type=submit]'), er = document.getElementById('rerr'); btn.disabled = true; er.hidden = true;
-    const { error } = await sb.rpc('confirmar_presenca', { p_slug: slug, p_nome: f.nome.value.trim(), p_vai: vai, p_pessoas: vai ? Math.max(1, parseInt(f.pessoas.value) || 1) : 0, p_mensagem: f.mensagem.value.trim(), p_contato: f.contato.value.trim() });
+    const er = f.querySelector('#rerr'), btn = f.querySelector('[type=submit]');
+    const nome = f.nome.value.trim().replace(/\s+/g, ' '), telefone = mascara(f.telefone.value);
+    if (soNum(telefone).length < 10) { er.textContent = 'escreva o telefone com DDD, tá?'; er.hidden = false; return; }
+    btn.disabled = true; er.hidden = true;
+    const { data, error } = await sb.rpc('minha_presenca', { p_slug: slug, p_nome: nome, p_telefone: telefone });
+    btn.disabled = false;
+    if (error && !semFuncao(error)) { er.textContent = msgErro(error); er.hidden = false; return; }
+    lembrar({ nome, telefone });
+    if (data) rsvpFeito(data); else rsvpForm(null);
+  };
+}
+
+function rsvpForm(antes) {
+  const box = document.getElementById('rbox');
+  let vai = antes ? !!antes.vai : true;
+  const acomp = antes && antes.acompanhantes ? [...antes.acompanhantes] : [];
+  box.innerHTML = `<form class="rform" id="frsvp">
+    <div class="tudo oi"><span>Olá, <b>${esc((EU.nome || '').split(' ')[0])}</b>!</span><button type="button" class="link" data-trocar>não é você?</button></div>
+    <div class="tudo sn" role="group" aria-label="você vai?"><button type="button" data-vai="1">vou sim!</button><button type="button" data-vai="0">não vou poder</button></div>
+    <label class="f tudo" data-pess>quantas pessoas vão, contando com você<input type="number" name="pessoas" min="1" max="30" value="${antes && antes.vai ? Math.max(1, antes.pessoas) : 1}" inputmode="numeric"></label>
+    <div class="tudo acomp" data-acomp></div>
+    <label class="f tudo">recado pros noivos (opcional)<textarea name="mensagem">${esc(antes?.mensagem || '')}</textarea></label>
+    <p class="erro tudo" id="rerr" hidden></p>
+    <button class="btn tudo" type="submit">${antes ? 'salvar minha resposta' : 'enviar resposta'}</button>
+    ${antes ? '<button type="button" class="link tudo" data-voltar>cancelar</button>' : ''}
+  </form>`;
+  const f = box.querySelector('form'), area = f.querySelector('[data-acomp]');
+  const guardarNomes = () => area.querySelectorAll('input').forEach((x, i) => acomp[i] = x.value);
+  const campos = () => {
+    guardarNomes();
+    const n = vai ? Math.max(1, Math.min(30, parseInt(f.pessoas.value) || 1)) : 1;
+    area.innerHTML = n > 1 ? `<p class="rot">quem vai com você? <small>(obrigatório)</small></p>` +
+      Array.from({ length: n - 1 }, (_, i) => `<label class="f">${n > 2 ? `acompanhante ${i + 1}` : 'nome do acompanhante'}<input name="acomp" required placeholder="nome e sobrenome" value="${esc(acomp[i] || '')}"></label>`).join('') : '';
+    area.hidden = n <= 1;
+  };
+  const marcar = () => {
+    f.querySelectorAll('[data-vai]').forEach(x => x.classList.toggle('on', (x.dataset.vai === '1') === vai));
+    f.querySelector('[data-pess]').hidden = !vai; f.pessoas.required = vai; campos();
+  };
+  f.querySelectorAll('[data-vai]').forEach(b => b.onclick = () => { vai = b.dataset.vai === '1'; marcar(); });
+  f.pessoas.oninput = campos;
+  f.querySelector('[data-trocar]').onclick = () => { lembrar(null); rsvpEntrar(); };
+  const v = f.querySelector('[data-voltar]'); if (v) v.onclick = () => rsvpFeito(antes);
+  marcar();
+  f.onsubmit = async e => {
+    e.preventDefault();
+    const btn = f.querySelector('[type=submit]'), er = f.querySelector('#rerr');
+    const pessoas = vai ? Math.max(1, Math.min(30, parseInt(f.pessoas.value) || 1)) : 0;
+    const nomes = vai ? [...area.querySelectorAll('input')].map(x => x.value.trim().replace(/\s+/g, ' ')) : [];
+    if (nomes.some(x => !x)) { er.textContent = 'escreva o nome de cada pessoa que vai com você'; er.hidden = false; return; }
+    btn.disabled = true; er.hidden = true;
+    const mensagem = f.mensagem.value.trim();
+    let { error } = await sb.rpc('confirmar_presenca2', { p_slug: slug, p_nome: EU.nome, p_telefone: EU.telefone, p_vai: vai, p_pessoas: pessoas, p_acompanhantes: nomes, p_mensagem: mensagem });
+    if (semFuncao(error)) ({ error } = await sb.rpc('confirmar_presenca', { p_slug: slug, p_nome: EU.nome, p_vai: vai, p_pessoas: pessoas, p_mensagem: [nomes.length ? 'vai com: ' + nomes.join(', ') : '', mensagem].filter(Boolean).join(' · '), p_contato: EU.telefone }));
     btn.disabled = false;
     if (error) { er.textContent = msgErro(error); er.hidden = false; return; }
-    f.innerHTML = `<div class="ok"><h3>${vai ? 'Oba, te esperamos!' : 'Obrigada por avisar.'}</h3><p>${vai ? 'Sua presença foi confirmada.' : 'Vamos sentir sua falta.'}</p></div>`;
+    rsvpFeito({ nome: EU.nome, vai, pessoas, acompanhantes: nomes, mensagem }, true);
   };
+}
+
+function rsvpFeito(r, agora) {
+  const box = document.getElementById('rbox');
+  const acomp = (r.acompanhantes || []).filter(Boolean);
+  box.innerHTML = `<form class="rform feito">
+    <div class="ok tudo">
+      <span class="selo-ok">${r.vai ? '✓ presença confirmada' : 'resposta enviada'}</span>
+      <h3>${agora ? (r.vai ? 'Oba, te esperamos!' : 'Obrigada por avisar.') : (r.vai ? 'Você já confirmou!' : 'Você já respondeu.')}</h3>
+      <p>${r.vai ? (r.pessoas > 1 ? `${r.pessoas} pessoas: você${acomp.length ? ', ' + acomp.map(esc).join(', ') : ''}.` : 'Só você. Te esperamos!') : 'Você avisou que não vai poder ir. Vamos sentir sua falta.'}</p>
+      ${r.mensagem ? `<p class="rec">“${esc(r.mensagem)}”</p>` : ''}
+    </div>
+    <button type="button" class="btn claro tudo" data-mudar>mudar minha resposta</button>
+    <button type="button" class="link tudo" data-sair>não é você? sair</button>
+  </form>`;
+  box.querySelector('[data-mudar]').onclick = () => rsvpForm(r);
+  box.querySelector('[data-sair]').onclick = () => { lembrar(null); rsvpEntrar(); };
 }
 
 app.addEventListener('click', e => {
