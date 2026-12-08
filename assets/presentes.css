@@ -226,3 +226,6 @@
 .pz .pv-lista{background:rgba(255,255,255,.88)}
 .pz .pv-lista h2{font-family:var(--sans);font-weight:600;font-size:17px}
 .pz #capaPrev{border-radius:50%;overflow:hidden}
+.pz .quem-deu{display:flex;gap:8px;align-items:flex-start;margin-top:10px;background:var(--field);border-radius:12px;padding:8px 10px;font-size:13px;color:var(--muted);line-height:1.4}
+.pz .quem-deu svg{width:15px;height:15px;flex:none;margin-top:2px;color:var(--ink)}
+.pz .quem-deu b{color:var(--text);font-weight:600}
