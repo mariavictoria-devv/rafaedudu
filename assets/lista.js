@@ -89,9 +89,9 @@ function desenharPresentes() {
     presentes: p => p.tipo !== 'vaquinha',
     vaquinhas: p => p.tipo === 'vaquinha',
   };
-  const nomes = { todos: 'todos', disponiveis: 'disponíveis', presentes: 'presentes', vaquinhas: 'vaquinhas' };
+  const nomes = { todos: 'todos', disponiveis: 'disponíveis', presentes: 'só presentes', vaquinhas: 'só vaquinhas' };
   const cats = [...new Set(P.map(p => p.categoria).filter(Boolean))];
-  const filtros = Object.keys(F).filter(k => k !== 'vaquinhas' || P.some(F.vaquinhas)).map(k => `<button class="chip ${filtro === k ? 'on' : ''}" data-f="${k}">${nomes[k]}</button>`).join('')
+  const filtros = Object.keys(F).filter(k => (k !== 'vaquinhas' && k !== 'presentes') || (P.some(F.vaquinhas) && P.some(F.presentes))).map(k => `<button class="chip ${filtro === k ? 'on' : ''}" data-f="${k}">${nomes[k]}</button>`).join('')
     + cats.map(c => `<button class="chip ${filtro === 'c:' + c ? 'on' : ''}" data-f="c:${esc(c)}">${esc(c)}</button>`).join('');
   document.getElementById('filtros').innerHTML = P.length ? filtros : '';
   const fn = filtro.startsWith('c:') ? (p => p.categoria === filtro.slice(2)) : (F[filtro] || F.todos);
