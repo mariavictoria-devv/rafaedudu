@@ -65,7 +65,7 @@ function desenhar() {
   </section>
 
   <section class="rsvp cartao" id="presenca">
-   <div class="txt"><h2>Confirme sua presença</h2><p>Pra gente se organizar com carinho.${l.data_evento ? ' Responda até uns dias antes, tá?' : ''}</p></div>
+   <div class="txt"><h2>Confirme sua presença</h2><p>Pra gente se organizar com carinho.</p></div>
    <div class="rbox" id="rbox"></div>
   </section>
 
