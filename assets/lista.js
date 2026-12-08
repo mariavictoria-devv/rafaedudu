@@ -44,41 +44,37 @@ function desenhar() {
   const quandoTxt = [l.data_evento ? dataLonga(l.data_evento) : '', l.hora].filter(Boolean).join(' · ');
   const foto = safeUrl(l.capa_url);
   const mapa = safeUrl(l.mapa_url) || (l.endereco ? `https://www.google.com/maps/search/?api=1&query=${encodeURIComponent(l.endereco)}` : '');
+  const ini = (l.casal || '').split(/\s*(?:&|\be\b)\s*/i).map(x => x.trim()[0] || '').join('').toUpperCase().slice(0, 2) || '♡';
+  const tipoTxt = [l.tipo, d !== null && d > 0 ? `faltam ${d} ${d === 1 ? 'dia' : 'dias'}` : ''].filter(Boolean).join(' · ');
   app.innerHTML = `<div class="pagina">
-  <header class="barra-topo vidro">
-   <span class="marca">${nomesCasal(l.casal || l.titulo)}</span>
-   <nav><a href="#presentes">presentes</a><a href="#presenca">presença</a></nav>
+  <header class="topo-l">
+   <span class="marca">${foto ? `<img src="${esc(l.capa_url)}" alt="">` : `<i>${esc(ini)}</i>`}<b>${esc(l.casal || l.titulo)}</b></span>
+   <nav><a href="#presenca">confirmar presença</a><a href="#presentes">lista de presentes</a></nav>
   </header>
 
-  <section class="hero ${foto ? '' : 'sem-foto'}">
-   <div class="txt">
-    <div class="selos"><span class="selo-p"><i>${IC.presente}</i>${esc(l.tipo)}</span>${d !== null && d > 0 ? `<span class="selo-p so">faltam ${d} ${d === 1 ? 'dia' : 'dias'}</span>` : ''}</div>
-    <h1>${nomesCasal(l.casal || l.titulo)}</h1>
-    ${quandoTxt ? `<p class="quando">${esc(quandoTxt)}</p>` : ''}
-    <div class="bts"><a class="btn" href="#presentes">ver a lista de presentes</a><a class="btn claro" href="#presenca">confirmar presença</a></div>
+  <section class="perfil cartao">
+   <div class="avatar">${foto ? `<img src="${esc(l.capa_url)}" alt="${esc(l.casal)}">` : `<span>${esc(ini)}</span>`}</div>
+   <h1>${nomesCasal(l.casal || l.titulo)}</h1>
+   ${tipoTxt ? `<p class="tipo">${esc(tipoTxt)}</p>` : ''}
+   ${l.descricao ? `<p class="desc">${esc(l.descricao)}</p>` : ''}
+   <div class="infos">
+    <div class="info"><i>${IC.data}</i><div><small>quando</small><b>${l.data_evento ? esc(dataLonga(l.data_evento)) : 'em breve'}</b></div></div>
+    <div class="info"><i>${IC.hora}</i><div><small>horário</small><b>${esc(l.hora) || 'em breve'}</b></div></div>
+    <div class="info onde"><i>${IC.local}</i><div><small>onde</small><b>${esc(l.local_nome) || 'em breve'}</b>${l.endereco ? `<span class="end">${esc(l.endereco)}</span>` : ''}${mapa ? `<a class="chegar" href="${esc(mapa)}" target="_blank" rel="noopener">como chegar</a>` : ''}</div></div>
    </div>
-   ${foto ? `<div class="foto"><img src="${esc(l.capa_url)}" alt="${esc(l.casal)}"></div>` : ''}
   </section>
 
-  <div class="linha2">
-   ${l.descricao ? `<div class="bemvindo vidro"><p class="citacao">${esc(l.descricao)}</p><p class="ass">${esc(l.casal)}</p></div>` : ''}
-   <div class="infos" ${l.descricao ? '' : 'style="grid-column:1/-1;grid-template-columns:repeat(auto-fit,minmax(240px,1fr))"'}>
-    <div class="info vidro"><i>${IC.data}</i><div><small>quando</small><b>${l.data_evento ? esc(dataLonga(l.data_evento)) : 'em breve'}</b></div></div>
-    <div class="info vidro"><i>${IC.hora}</i><div><small>horário</small><b>${esc(l.hora) || 'em breve'}</b></div></div>
-    <div class="info vidro"><i>${IC.local}</i><div><small>onde</small><b>${esc(l.local_nome) || 'em breve'}</b>${l.endereco ? `<span class="end">${esc(l.endereco)}</span>` : ''}${mapa ? `<a class="chegar" href="${esc(mapa)}" target="_blank" rel="noopener">como chegar</a>` : ''}</div></div>
-   </div>
-  </div>
+  <section class="rsvp cartao" id="presenca">
+   <div class="txt"><h2>Confirme sua presença</h2><p>Pra gente se organizar com carinho.${l.data_evento ? ' Responda até uns dias antes, tá?' : ''}</p></div>
+   <div class="rbox" id="rbox"></div>
+  </section>
 
-  <section class="painel vidro" id="presentes">
+  <section class="painel cartao" id="presentes">
    <div class="titulo"><div class="t"><i>${IC.presente}</i><div><h2>Lista de presentes</h2><p>Escolha um presente e avise a gente por aqui, assim ninguém repete.${temPix() ? ' Se preferir, dá pra ajudar com qualquer valor via Pix.' : ''}</p></div></div></div>
    <div class="filtros" id="filtros"></div>
    <div id="grade"></div>
   </section>
 
-  <section class="rsvp" id="presenca">
-   <div class="txt"><span class="selo-p so" style="align-self:flex-start">confirmação de presença</span><h2>Você vem?</h2><p>Confirme sua presença pra gente se organizar com carinho.${l.data_evento ? ' Responda até uns dias antes, tá?' : ''}</p></div>
-   <div class="rbox" id="rbox"></div>
-  </section>
   <footer>${l.mensagem ? `<p class="ass">${esc(l.mensagem)}</p>` : `<p class="ass">com carinho, ${esc(l.casal)}</p>`}</footer>
   </div>`;
   desenharPresentes();

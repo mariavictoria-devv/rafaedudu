@@ -259,13 +259,13 @@ PAG.evento = () => `<div class="titulo"><div><h2>Evento e lista</h2><p>Tudo o qu
    <div class="linkbox"><code>${esc(urlLista(L))}</code><button class="btn peq" data-a="copiar-link">${IC.copiar} copiar</button><a class="btn peq claro" href="${esc(urlLista(L))}" target="_blank" rel="noopener">abrir</a></div>
    <label class="ck" style="margin-top:14px"><input type="checkbox" id="publicada" ${L.publicada ? 'checked' : ''}> lista visível pros convidados</label></div>
   <form id="fe">
-  <div class="bloco"><h3>Sobre a lista</h3><p>Nome, texto de boas-vindas e capa.</p><div class="form">
+  <div class="bloco"><h3>Sobre a lista</h3><p>Nome, texto de boas-vindas e a foto de vocês (ela aparece pequenininha e redonda, como foto de perfil).</p><div class="form">
    <label class="f">tipo<select name="tipo">${TIPOS_LISTA.map(t => `<option ${t === L.tipo ? 'selected' : ''}>${t}</option>`).join('')}</select></label>
    <label class="f">nome do casal<input name="casal" value="${esc(L.casal)}" placeholder="como vai aparecer na lista"></label>
    <label class="f tudo">título da lista<input name="titulo" value="${esc(L.titulo)}" placeholder="aparece na aba do navegador e quando o link é compartilhado"></label>
    <label class="f tudo">texto de boas-vindas<textarea name="descricao" placeholder="Conte um pouquinho sobre vocês e sobre a lista…">${esc(L.descricao)}</textarea></label>
    <label class="f tudo">mensagem de agradecimento (aparece depois que a pessoa escolhe)<input name="mensagem" value="${esc(L.mensagem)}" placeholder="Obrigada por fazer parte disso com a gente!"></label>
-   <div class="tudo fotoprev"><div class="f0" id="capaPrev">${safeUrl(L.capa_url) ? `<img src="${esc(L.capa_url)}" alt="">` : IC.foto}</div><div><label class="btn claro peq" style="cursor:pointer">${IC.foto} enviar foto de capa<input type="file" accept="image/*" id="capaArq" hidden></label>${L.capa_url ? ' <button type="button" class="btn peq perigo" data-a="tirar-capa">tirar</button>' : ''}<p class="nota" style="margin-top:6px">uma foto de vocês fica linda no topo da lista.</p></div></div>
+   <div class="tudo fotoprev"><div class="f0" id="capaPrev">${safeUrl(L.capa_url) ? `<img src="${esc(L.capa_url)}" alt="">` : IC.foto}</div><div><label class="btn claro peq" style="cursor:pointer">${IC.foto} enviar foto de vocês<input type="file" accept="image/*" id="capaArq" hidden></label>${L.capa_url ? ' <button type="button" class="btn peq perigo" data-a="tirar-capa">tirar</button>' : ''}<p class="nota" style="margin-top:6px">uma foto de vocês fica linda no topo da lista.</p></div></div>
    <label class="f tudo">endereço do link (só letras, números e traço)<input name="slug" value="${esc(L.slug)}" pattern="[a-z0-9\\-]{3,60}"></label>
   </div></div>
   <div class="bloco"><h3>O evento</h3><p>Data, horário e local.</p><div class="form">
@@ -318,10 +318,10 @@ PAG.aparencia = () => {
    <div class="previa-col"><p class="nota" style="margin:0 0 8px 4px">prévia</p>
     <div class="previa" id="previa">
      <div class="pv-hero">
-      <span class="pv-selo">${esc(L.tipo)}</span>
+      <div class="pv-av">${safeUrl(L.capa_url) ? `<img src="${esc(L.capa_url)}" alt="">` : '♡'}</div>
       <h1>${esc(L.casal || 'Nome do casal').replace(/\s(&amp;|e)\s/i, ' <em>&amp;</em> ')}</h1>
       <p>${L.data_evento ? esc(dataLonga(L.data_evento)) : 'data do evento'}${L.hora ? ' · ' + esc(L.hora) : ''}</p>
-      <div class="pv-bts"><span class="pv-btn">ver a lista de presentes</span><span class="pv-btn claro">confirmar presença</span></div>
+      <div class="pv-bts"><span class="pv-btn">confirmar presença</span></div>
      </div>
      <div class="pv-lista"><h2>Lista de presentes</h2>
       <div class="pv-grade">${[0, 1].map(i => { const p = PRES[i]; return `<div class="pv-pres"><div class="pv-ft">${p && safeUrl(p.foto_url) ? `<img src="${esc(p.foto_url)}" alt="">` : ''}</div><b>${p ? esc(p.nome) : 'Presente'}</b><small>${p && p.valor ? brl(p.valor) : 'R$ 0,00'}</small><span class="pv-btn">presentear</span></div>`; }).join('')}</div>

@@ -317,20 +317,112 @@ nav.top .links a.on{background:var(--cream);color:var(--choc);box-shadow:none}
  .dock .wrap{justify-content:flex-end}
  footer{padding:0 20px 20px}
 }
+
+/* ===== novo visual: menu lateral, cartões brancos, títulos simples ===== */
+:root{--card:#fcfbfa;--sombra:0 1px 2px rgba(30,25,20,.04),0 6px 24px -12px rgba(30,25,20,.12)}
+body{padding-bottom:30px}
+body:not(.fora) #hero{display:none}
+body.fora #app{display:none}
+.app{display:grid;grid-template-columns:262px minmax(0,1fr);gap:26px;max-width:1640px;margin:0 auto;padding:14px 26px 0 14px;align-items:start}
+.side{position:sticky;top:14px;background:var(--card);border-radius:24px;box-shadow:var(--sombra);padding:14px 12px 16px;max-height:calc(100vh - 28px);overflow:auto;scrollbar-width:thin}
+.side .marca{display:flex;align-items:center;gap:11px;padding:4px 6px 14px;border-bottom:1px solid var(--line);margin-bottom:10px}
+.side .av{width:42px;height:42px;border-radius:50%;background:var(--ink);color:#fff;display:grid;place-items:center;font-weight:600;font-size:14px;flex:none;letter-spacing:.5px}
+.side .marca b{display:block;font-size:14px;font-weight:600;color:var(--text);line-height:1.25;white-space:nowrap;overflow:hidden;text-overflow:ellipsis}
+.side .marca small{display:block;font-size:11.5px;font-weight:600;color:var(--acc);letter-spacing:.3px;margin-top:1px}
+.side .grp{font-size:10.5px;font-weight:600;letter-spacing:.9px;text-transform:uppercase;color:var(--muted);padding:14px 12px 6px}
+.side a,.side button.it{display:flex;align-items:center;gap:12px;width:100%;padding:10px 12px;border-radius:14px;font-size:14px;color:var(--text);text-align:left}
+.side a svg,.side button.it svg{width:18px;height:18px;flex:none;opacity:.75}
+.side a:hover,.side button.it:hover{background:var(--field)}
+.side a.on{background:var(--ink);color:#fff;font-weight:600}
+.side a.on svg{opacity:1}
+.area{min-width:0;padding-top:6px}
+.topo{display:flex;justify-content:space-between;align-items:flex-start;gap:18px;padding:22px 0 6px}
+.topo #head{min-width:0;flex:1}
+.ferr{display:flex;gap:8px;align-items:center;flex:none}
+.ferr .eu{display:flex;align-items:center;gap:9px;background:var(--card);border-radius:14px;padding:7px 14px 7px 7px;box-shadow:var(--sombra);font-size:13px;max-width:280px}
+.ferr .eu i{width:28px;height:28px;border-radius:9px;background:var(--ink);color:#fff;display:grid;place-items:center;font-style:normal;font-weight:600;font-size:11px;flex:none}
+.ferr .eu span{white-space:nowrap;overflow:hidden;text-overflow:ellipsis;color:var(--muted)}
+.ferr .eu span b{color:var(--text);font-weight:600}
+.ferr .ic{width:40px;height:40px;border-radius:13px;background:var(--card);box-shadow:var(--sombra);display:grid;place-items:center;color:var(--text)}
+.ferr .ic:hover{background:#fff}
+.ferr .ic svg{width:18px;height:18px}
+.pagehead{padding:0;max-width:none;margin:0}
+.pagehead h1,.cover h1{font-family:var(--ft);font-weight:500;font-size:32px;letter-spacing:-.2px;text-transform:none;color:var(--text);line-height:1.15}
+.stats{gap:10px;margin-top:18px}
+.stat{background:var(--card);box-shadow:var(--sombra);border-radius:16px;padding:12px 16px;min-width:130px}
+.stat b{color:var(--text);font-size:21px}
+.stat span{color:var(--muted)}
+.cover{text-align:left;padding:0}
+.cover .date{display:inline-block;margin-top:10px;background:var(--card);box-shadow:var(--sombra);color:var(--muted);border-radius:999px;padding:7px 14px;font-size:13px;font-weight:500}
+main{padding:22px 0 40px;max-width:none}
+footer{padding:0 0 20px;max-width:none}
+h2{font-family:var(--fx);font-weight:600;font-size:16.5px;letter-spacing:0;text-transform:none;color:var(--text)}
+.lbl.mono{text-transform:none;letter-spacing:0;font-weight:400;font-size:13px}
+.panel,.tw,.filterbox,.mesa{background:var(--card);box-shadow:var(--sombra)}
+.panel .tw{box-shadow:none}
+.panel{border-radius:22px}
+.card{box-shadow:var(--sombra)}
+.card .name,.mesa .top input{font-family:var(--ft);text-transform:none;letter-spacing:0;font-size:21px;font-weight:500}
+.mesa .top input{font-size:17px}
+.mdl .box{background:var(--card)}
+.mdl h3{font-weight:500;font-size:22px;letter-spacing:0;text-transform:none;color:var(--text)}
+.more{background:var(--field)}
+.section{margin-top:34px}
+#toast{bottom:24px}
+/* capa pra preencher os nomes */
+.bemvindo{background:var(--card);box-shadow:var(--sombra);border-radius:24px;padding:40px 30px;text-align:center}
+.bemvindo h2{font-family:var(--ft);font-weight:500;font-size:28px}
+.bemvindo .nomes{display:flex;align-items:center;justify-content:center;gap:14px;flex-wrap:wrap;margin:22px 0 12px}
+.bemvindo .nomes input{width:min(260px,80vw);background:var(--field);border-radius:14px;padding:13px 16px;font-size:18px;text-align:center}
+.bemvindo .nomes span{font-family:var(--ft);font-size:28px;color:var(--muted)}
+.bemvindo .data{display:inline-flex;gap:10px;align-items:center;color:var(--muted);font-size:13px}
+.bemvindo .data input{background:var(--field);border-radius:999px;padding:8px 14px;width:auto}
+.bemvindo .btn{margin-top:18px}
+/* anotações */
+.notas{display:grid;grid-template-columns:repeat(auto-fill,minmax(290px,1fr));gap:14px;margin-top:16px}
+.anot{background:#fff;border:1px solid var(--line);border-radius:18px;display:flex;flex-direction:column;min-height:170px;transition:box-shadow .15s}
+.anot:focus-within{box-shadow:0 0 0 2px var(--ink)}
+.anot .nb{display:flex;align-items:center;gap:2px;padding:8px 8px 6px 10px;border-bottom:1px solid var(--line)}
+.anot .nb button.f{width:30px;height:30px;border-radius:9px;font-size:14px;color:var(--text);font-family:Georgia,serif}
+.anot .nb button.f:hover{background:var(--field)}
+.anot .nb button.f.on{background:var(--ink);color:#fff}
+.anot .nb .q{margin-left:auto;font-size:11.5px;color:var(--muted);padding:0 6px;white-space:nowrap}
+.anot .nb .x{padding:4px 10px;font-size:12px}
+.anot .tx{flex:1;padding:12px 16px 16px;outline:none;font-size:14.5px;line-height:1.55;overflow-wrap:anywhere;min-height:110px}
+.anot .tx:empty::before{content:attr(data-ph);color:var(--muted)}
+.anot .tx ul,.anot .tx ol{padding-left:20px}
+@media (max-width:980px){
+ .app{grid-template-columns:1fr;gap:0;padding:8px 8px 0}
+ .side{position:static;max-height:none;padding:10px;display:flex;flex-wrap:nowrap;overflow-x:auto;gap:4px;border-radius:20px;align-items:center}
+ .side .marca{border:none;margin:0;padding:0 8px 0 2px;flex:none}
+ .side .marca>span:not(.av){display:none}
+ .side .grp{display:none}
+ .side a,.side button.it{width:auto;flex:none;white-space:nowrap;padding:9px 12px;font-size:13.5px}
+ .side a svg,.side button.it svg{display:none}
+ .area{padding:0 6px}
+ .topo{flex-direction:column-reverse;padding-top:16px}
+ .ferr .eu{display:none}
+ .pagehead h1,.cover h1{font-size:26px}
+}
 </style>
 </head>
 <body>
 <header class="hero" id="hero">
  <svg class="tex" preserveAspectRatio="none" style="display:none"><filter id="linen"><feTurbulence type="fractalNoise" baseFrequency="0.9 0.06" numOctaves="2" seed="2" result="a"/><feTurbulence type="fractalNoise" baseFrequency="0.06 0.9" numOctaves="2" seed="5" result="b"/><feBlend in="a" in2="b" mode="multiply"/><feColorMatrix values="0 0 0 0 .45 0 0 0 0 .4 0 0 0 0 .33 0 0 0 .55 0"/></filter><rect width="100%" height="100%" filter="url(#linen)"/></svg>
  <div class="hero-in">
-  <nav class="top"><div class="links" id="links"></div></nav>
-  <div id="head"></div>
+  <div id="login"></div>
  </div>
 </header>
-<main id="main"></main>
-<footer id="foot"></footer>
+<div class="app" id="app">
+ <aside class="side" id="side"></aside>
+ <div class="area">
+  <div class="topo"><div id="head"></div><div class="ferr" id="ferr"></div></div>
+  <main id="main"></main>
+  <footer id="foot"></footer>
+ </div>
+</div>
 <div id="toast"></div>
-<div class="dock"><div class="wrap"><div><span class="pill"><i></i><span id="dockTxt"></span></span></div><div><a class="pill hide-m" href="#convidados">convidados</a><button class="pill" id="dockCopy">copiar backup</button><a class="pill" href="#ajustes">ajustes</a><button class="pill" id="dockSair">sair</button></div></div></div>
+<div hidden><span id="dockTxt"></span><button id="dockCopy"></button><button id="dockSair"></button></div>
 <div id="mdl"></div>
 
 <script type="module">
@@ -344,7 +436,7 @@ const seed=()=>({
  config:{noiva:'',noivo:'',data:'',local:'',metaConvidados:150,orcamentoTotal:0,reservaPct:10},
  convidados:[],madrinhas:[],padrinhos:[],
  orcamento:['Local','Buffet','Bebidas','Decoração e flores','Fotografia','Filmagem','Música / DJ','Bolo e doces','Vestido','Traje do noivo','Beleza (cabelo e make)','Celebrante','Convites e papelaria','Lembrancinhas','Documentação / cartório'].map(c=>({id:uid(),categoria:c,item:'',previsto:'',fechado:'',pago:'',vencimento:'',notas:''})),
- fornecedores:[],tarefas:[],roteiro:[],planob:[],ideias:[],mesas:[],mesasOk:true
+ fornecedores:[],tarefas:[],roteiro:[],planob:[],ideias:[],mesas:[],notas:[],mesasOk:true
 });
 let S=seed(),sess=null,saveOk=true,salvando=null,pendente=false;
 const base=seed();
@@ -354,6 +446,7 @@ function migrate(){
  const GJ={'pais da noiva':'família da noiva','pais do noivo':'família do noivo','amigos do pai da noiva':'família da noiva'};
  (S.convidados||[]).forEach(c=>{if(GJ[c.grupo])c.grupo=GJ[c.grupo]});
  if(!S.mesas)S.mesas=[];
+ if(!Array.isArray(S.notas))S.notas=[];
  if(!S.mesasOk){const by={};S.mesas.forEach(m=>by[m.nome]=m);
   S.convidados.forEach(c=>{const n=String(c.mesa||'').trim();if(!n||c.mesaId)return;if(!by[n]){by[n]={id:uid(),nome:n,lugares:0,obs:''};S.mesas.push(by[n])}c.mesaId=by[n].id});
   S.mesas.forEach(m=>{const q=S.convidados.filter(c=>c.mesaId===m.id).length;m.lugares=Math.max(num(m.lugares)||10,q)});
@@ -384,7 +477,7 @@ const SITE_PADRAO={principal:'#3a2720',destaque:'#c9a24a',fundo:'#efede9',fonte_
 const SITE_PALETAS=[{nome:'padrão do site',...SITE_PADRAO},...PALETAS.filter(p=>p.nome!=='chocolate')];
 const SITE_TITULOS=[{nome:'EB Garamond',css:'"EBG",Georgia,serif'},...FONTES_TITULO.map(f=>({nome:f.nome,css:`"${f.nome}",Georgia,${f.tipo==='cursive'?'cursive':'serif'}`,tipo:f.tipo}))];
 const SITE_TEXTOS=[{nome:'Inter',css:'"Inter",system-ui,sans-serif'},...FONTES_TEXTO.filter(f=>f.nome!=='Inter').map(f=>({nome:f.nome,css:`"${f.nome}",system-ui,${f.tipo}`}))];
-const VARS_TEMA=['--ink','--choc','--ink2','--cream','--text','--muted','--line','--bg','--panel','--field','--acc','--ft','--fx'];
+const VARS_TEMA=['--card','--ink','--choc','--ink2','--cream','--text','--muted','--line','--bg','--panel','--field','--acc','--ft','--fx'];
 const corOk=c=>/^#[0-9a-f]{6}$/i.test(String(c||''));
 function temaSite(){const t={...SITE_PADRAO,...(S.config.tema||{})};['principal','destaque','fundo'].forEach(k=>{if(!corOk(t[k]))t[k]=SITE_PADRAO[k]});
  if(!SITE_TITULOS.some(f=>f.nome===t.fonte_titulo))t.fonte_titulo=SITE_PADRAO.fonte_titulo;if(!SITE_TEXTOS.some(f=>f.nome===t.fonte_texto))t.fonte_texto=SITE_PADRAO.fonte_texto;return t}
@@ -395,7 +488,7 @@ function aplicarTemaSite(ligado){
  if(!(P===SITE_PADRAO.principal&&A===SITE_PADRAO.destaque&&F===SITE_PADRAO.fundo)){
   set('--ink',P);set('--choc',P);set('--ink2',misturar(P,W,.14));set('--acc',A);
   set('--cream',misturar(F,W,.45));set('--text',misturar(P,'#141414',.55));set('--muted',misturar(P,F,.5));
-  set('--bg',F);set('--panel',misturar(F,W,.62));set('--field',misturar(F,P,.07));set('--line',misturar(F,P,.09));
+  set('--bg',F);set('--card',misturar(F,W,.82));set('--panel',misturar(F,W,.62));set('--field',misturar(F,P,.07));set('--line',misturar(F,P,.09));
  }
  const ft=SITE_TITULOS.find(f=>f.nome===t.fonte_titulo),fx=SITE_TEXTOS.find(f=>f.nome===t.fonte_texto);
  if(t.fonte_titulo!==SITE_PADRAO.fonte_titulo){set('--ft',ft.css);carregarFontes([ft.nome],[])}
@@ -486,15 +579,15 @@ const lin=(n,a)=>a.length?a.slice(0,n):[];
 /* ---------- páginas ---------- */
 const P={};
 P.inicio={nav:'início',
- head:()=>(S.config.noiva||S.config.noivo)?`<div class="cover"><h1>${esc(S.config.noiva).toUpperCase()} &amp; ${esc(S.config.noivo).toUpperCase()}</h1><p class="date">${esc(countdown())}${S.config.local?' · '+esc(S.config.local):''}</p></div>`
-  :`<div class="cover"><form id="fnomes"><div class="nomes"><input name="noiva" placeholder="ela" autocomplete="off" required><span>&amp;</span><input name="noivo" placeholder="ele" autocomplete="off" required></div><label class="data">a data, se já tiver <input type="date" name="data"></label><button class="btn">começar ♡</button></form></div>`,
+ head:()=>(S.config.noiva||S.config.noivo)?`<div class="cover"><h1>${esc(S.config.noiva)} &amp; ${esc(S.config.noivo)}</h1><p class="date">${esc(countdown())}${S.config.local?' · '+esc(S.config.local):''}</p></div>`
+  :`<div class="cover"><h1>Bem-vindos ♡</h1></div>`,
  body(){
-  if(!S.config.noiva&&!S.config.noivo)return`<div class="panel" style="text-align:center;padding:40px"><h2>Bem-vindos ♡</h2><p class="note">escrevam os nomes de vocês aí em cima pra começar. depois, cada aba do menu é uma parte do casamento: convidados, mesas, madrinhas e padrinhos, presentes, orçamento e o que mais precisar.</p></div>`;
+  if(!S.config.noiva&&!S.config.noivo)return`<form class="bemvindo" id="fnomes"><h2>Como vocês se chamam?</h2><p class="note">escrevam os nomes pra começar. depois, cada item do menu é uma parte do casamento: convidados, mesas, madrinhas e padrinhos, presentes, orçamento e o que mais precisar.</p><div class="nomes"><input name="noiva" placeholder="ela" autocomplete="off" required><span>&amp;</span><input name="noivo" placeholder="ele" autocomplete="off" required></div><label class="data">a data, se já tiver <input type="date" name="data"></label><br><button class="btn">começar ♡</button></form>`;
   const C=S.convidados,conf=C.filter(c=>c.presenca==='confirmado').length;
   const prev=sum(S.orcamento,'previsto'),fech=sum(S.orcamento,'fechado'),pago=sum(S.orcamento,'pago');
   const prox=S.tarefas.filter(t=>!t.feito).sort((a,b)=>(a.quando||'9').localeCompare(b.quando||'9')).slice(0,5);
   const forn=S.fornecedores,fechados=forn.filter(f=>f.status==='fechado').length;
-  return`<div class="grid4">
+  return`${blocoNotas()}<div class="grid4" style="margin-top:16px">
   <div class="panel"><h2>Convidados</h2><p class="lbl mono">a lista</p><div class="rows">
    <div class="r"><span>total previsto</span><span>${S.config.metaConvidados}</span></div>
    <div class="r"><span>na lista</span><span>${C.length}</span></div>
@@ -763,12 +856,40 @@ P.ajustes={nav:'ajustes',
 };
 
 /* ---------- render ---------- */
+const svgI=p=>`<svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.7" stroke-linecap="round" stroke-linejoin="round">${p}</svg>`;
+const ICO={
+ inicio:svgI('<path d="M3 10.5 12 3l9 7.5V20a1 1 0 0 1-1 1h-5v-6H9v6H4a1 1 0 0 1-1-1z"/>'),
+ convidados:svgI('<circle cx="9" cy="8" r="3.2"/><path d="M3 20c.6-3.4 3-5.2 6-5.2s5.4 1.8 6 5.2"/><circle cx="17" cy="9" r="2.4"/><path d="M16.5 14.4c2.3.2 3.9 1.7 4.5 4.6"/>'),
+ mesas:svgI('<circle cx="12" cy="12" r="5"/><circle cx="12" cy="3.5" r="1.3"/><circle cx="12" cy="20.5" r="1.3"/><circle cx="3.5" cy="12" r="1.3"/><circle cx="20.5" cy="12" r="1.3"/>'),
+ madrinhas:svgI('<path d="M12 20s-7-4.4-7-10a4 4 0 0 1 7-2.6A4 4 0 0 1 19 10c0 5.6-7 10-7 10z"/>'),
+ presentes:svgI('<rect x="3" y="8" width="18" height="4" rx="1"/><path d="M12 8v13M19 12v8a1 1 0 0 1-1 1H6a1 1 0 0 1-1-1v-8M7.5 8a2.5 2.5 0 0 1 0-5C10 3 12 8 12 8s2-5 4.5-5a2.5 2.5 0 0 1 0 5"/>'),
+ orcamento:svgI('<rect x="3" y="6" width="18" height="13" rx="2"/><path d="M3 10h18M7 15h3"/>'),
+ fornecedores:svgI('<path d="M3 9l1.5-5h15L21 9M3 9h18v2a3 3 0 0 1-6 0 3 3 0 0 1-6 0 3 3 0 0 1-6 0zM5 13v7h14v-7"/>'),
+ cronograma:svgI('<rect x="3" y="5" width="18" height="16" rx="3"/><path d="M8 3v4M16 3v4M3 10h18M8 14h3"/>'),
+ dia:svgI('<circle cx="12" cy="12" r="9"/><path d="M12 7v5l3 2"/>'),
+ ideias:svgI('<path d="M9 18h6M10 21h4M12 3a6 6 0 0 0-3.5 10.9c.6.5 1 1.2 1 2.1h5c0-.9.4-1.6 1-2.1A6 6 0 0 0 12 3z"/>'),
+ ajustes:svgI('<circle cx="12" cy="12" r="3"/><path d="M19.4 15a1.7 1.7 0 0 0 .3 1.8l.1.1a2 2 0 1 1-2.8 2.8l-.1-.1a1.7 1.7 0 0 0-1.8-.3 1.7 1.7 0 0 0-1 1.5V21a2 2 0 1 1-4 0v-.1a1.7 1.7 0 0 0-1.1-1.5 1.7 1.7 0 0 0-1.8.3l-.1.1a2 2 0 1 1-2.8-2.8l.1-.1a1.7 1.7 0 0 0 .3-1.8 1.7 1.7 0 0 0-1.5-1H3a2 2 0 1 1 0-4h.1a1.7 1.7 0 0 0 1.5-1.1 1.7 1.7 0 0 0-.3-1.8l-.1-.1a2 2 0 1 1 2.8-2.8l.1.1a1.7 1.7 0 0 0 1.8.3H9a1.7 1.7 0 0 0 1-1.5V3a2 2 0 1 1 4 0v.1a1.7 1.7 0 0 0 1 1.5 1.7 1.7 0 0 0 1.8-.3l.1-.1a2 2 0 1 1 2.8 2.8l-.1.1a1.7 1.7 0 0 0-.3 1.8V9a1.7 1.7 0 0 0 1.5 1H21a2 2 0 1 1 0 4h-.1a1.7 1.7 0 0 0-1.5 1z"/>'),
+ backup:svgI('<path d="M12 4v11M7 10l5 5 5-5M4 20h16"/>'),
+ sair:svgI('<path d="M15 4h4a1 1 0 0 1 1 1v14a1 1 0 0 1-1 1h-4M10 17l-5-5 5-5M5 12h11"/>'),
+};
+const MENU=[['',['inicio']],['planejamento',['convidados','mesas','madrinhas','presentes']],['a festa',['fornecedores','cronograma','dia','ideias']],['dinheiro',['orcamento']]];
+function iniciais(){const a=(S.config.noiva||'').trim(),b=(S.config.noivo||'').trim();return((a[0]||'')+(b[0]||'')).toUpperCase()||'♡'}
+function renderSide(){
+ const casal=S.config.noiva||S.config.noivo?esc(S.config.noiva)+' &amp; '+esc(S.config.noivo):'nosso casamento';
+ document.getElementById('side').innerHTML=`<div class="marca"><span class="av">${esc(iniciais())}</span><span><b>${casal}</b><small>${esc(countdown())}</small></span></div>`
+  +MENU.map(([g,ks])=>(g?`<div class="grp">${g}</div>`:'')+ks.map(k=>`<a href="#${k}" class="${k===cur?'on':''}">${ICO[k]}<span>${P[k].nav}</span></a>`).join('')).join('')
+  +`<div class="grp">sistema</div><a href="#ajustes" class="${cur==='ajustes'?'on':''}">${ICO.ajustes}<span>ajustes e aparência</span></a><button class="it" data-acao="backup">${ICO.backup}<span>copiar backup</span></button><button class="it" data-acao="sair">${ICO.sair}<span>sair</span></button>`;
+ const em=sess?.user?.email||'';
+ document.getElementById('ferr').innerHTML=`<span class="eu"><i>${esc(iniciais())}</i><span><b>${esc(em.split('@')[0])}</b></span></span><a class="ic" href="#ajustes" title="ajustes">${ICO.ajustes}</a><button class="ic" data-acao="sair" title="sair">${ICO.sair}</button>`;
+}
+document.addEventListener('click',e=>{const b=e.target.closest('[data-acao]');if(!b||!b.closest('#side,#ferr'))return;if(b.dataset.acao==='backup')copyBackup();if(b.dataset.acao==='sair')document.getElementById('dockSair').click()});
+
 const ORDER=['inicio','convidados','mesas','madrinhas','presentes','orcamento','fornecedores','cronograma','dia','ideias','ajustes'];
 let cur='inicio';
 function render(){
  if(!sess)return;
  cur=(location.hash||'#inicio').slice(1).split('/')[0];if(!P[cur])cur='inicio';
- document.getElementById('links').innerHTML=ORDER.map(k=>`<a href="#${k}" class="${k===cur?'on':''}">${P[k].nav}</a>`).join('');
+ renderSide();
  document.getElementById('head').innerHTML=P[cur].head();
  document.getElementById('main').innerHTML=P[cur].body();
  const casal=S.config.noiva||S.config.noivo?low(S.config.noiva)+' & '+low(S.config.noivo):'nosso casamento';
@@ -811,10 +932,49 @@ main.addEventListener('dragstart',e=>{if(dragG)return;const tr=e.target.closest&
 main.addEventListener('dragover',e=>{const tr=e.target.closest('tr[data-row]');if(!dragId||!tr)return;e.preventDefault();main.querySelectorAll('tr.over').forEach(t=>t.classList.remove('over'));tr.classList.add('over')});
 main.addEventListener('dragend',()=>{dragId=null;main.querySelectorAll('tr.over,tr.drag').forEach(t=>t.classList.remove('over','drag'))});
 main.addEventListener('drop',e=>{const tr=e.target.closest('tr[data-row]');if(!dragId||!tr)return;e.preventDefault();const L=S.convidados,a=L.findIndex(x=>x.id===dragId),b=L.findIndex(x=>x.id===tr.dataset.row);const id=dragId;dragId=null;moveConv(id,tr.dataset.row,a<b)});
+
+/* ---------- anotações (início) ---------- */
+const NOTA_TAGS={B:'b',STRONG:'b',I:'i',EM:'i',U:'u',S:'s',STRIKE:'s',DEL:'s',BR:'br',DIV:'div',P:'div',UL:'ul',OL:'ol',LI:'li'};
+function limparHtml(h){
+ const t=document.createElement('template');t.innerHTML=String(h||'');
+ const fora=n=>{let o='';n.childNodes.forEach(c=>{if(c.nodeType===3){o+=esc(c.nodeValue);return}if(c.nodeType!==1)return;
+   let tg=NOTA_TAGS[c.tagName];const st=(c.getAttribute('style')||'').toLowerCase();
+   let dentro=fora(c);
+   if(!tg&&c.tagName==='SPAN'){if(/font-weight:\s*(bold|[6-9]00)/.test(st))dentro='<b>'+dentro+'</b>';if(/italic/.test(st))dentro='<i>'+dentro+'</i>';if(/underline/.test(st))dentro='<u>'+dentro+'</u>';if(/line-through/.test(st))dentro='<s>'+dentro+'</s>';o+=dentro;return}
+   if(!tg){o+=dentro;return}
+   o+=tg==='br'?'<br>':`<${tg}>${dentro}</${tg}>`});return o};
+ return fora(t.content);
+}
+const quandoNota=v=>{if(!v)return'';const d=new Date(v);return d.toLocaleDateString('pt-BR',{day:'2-digit',month:'2-digit'})+' · '+d.toLocaleTimeString('pt-BR',{hour:'2-digit',minute:'2-digit'})};
+function blocoNotas(){
+ const N=S.notas||[];
+ return`<div class="panel"><div class="sechead"><div><h2>Anotações</h2><p class="lbl">pra lembrar de qualquer coisa. dá pra usar <b>negrito</b>, <i>itálico</i>, <u>sublinhado</u> e <s>tachado</s>.</p></div><button class="btn" data-nota-nova>+ nova anotação</button></div>
+ ${N.length?`<div class="notas">${N.map(n=>`<div class="anot" data-nid="${n.id}"><div class="nb">
+   <button class="f" data-fmt="bold" title="negrito (Ctrl+B)"><b>B</b></button><button class="f" data-fmt="italic" title="itálico (Ctrl+I)"><i>I</i></button><button class="f" data-fmt="underline" title="sublinhado (Ctrl+U)"><u>U</u></button><button class="f" data-fmt="strikeThrough" title="tachado"><s>S</s></button>
+   <span class="q">${esc(quandoNota(n.em))}</span><button class="x" data-nota-del="${n.id}">excluir</button></div>
+   <div class="tx" contenteditable="true" spellcheck="true" data-nota="${n.id}" data-ph="escreva aqui…">${limparHtml(n.html)}</div></div>`).join('')}</div>`:'<p class="empty">nenhuma anotação ainda. clique em “nova anotação”.</p>'}</div>`;
+}
+function marcarFormatos(){
+ const sel=window.getSelection();const n=sel&&sel.anchorNode;const tx=n&&(n.nodeType===1?n:n.parentElement)?.closest?.('.anot .tx');
+ document.querySelectorAll('.anot .nb .f').forEach(b=>{const dentro=tx&&b.closest('.anot')===tx.closest('.anot');let on=false;if(dentro){try{on=document.queryCommandState(b.dataset.fmt)}catch(x){}}b.classList.toggle('on',!!on)});
+}
+document.addEventListener('selectionchange',()=>{if(cur==='inicio')marcarFormatos()});
+main.addEventListener('mousedown',e=>{if(e.target.closest('.anot .nb .f'))e.preventDefault()});
+main.addEventListener('click',e=>{
+ const f=e.target.closest('.anot .nb .f');
+ if(f){const tx=f.closest('.anot').querySelector('.tx');if(document.activeElement!==tx){tx.focus();const r=document.createRange();r.selectNodeContents(tx);r.collapse(false);const s2=getSelection();s2.removeAllRanges();s2.addRange(r)}
+  document.execCommand(f.dataset.fmt,false,null);tx.dispatchEvent(new Event('input',{bubbles:true}));marcarFormatos();return}
+ if(e.target.closest('[data-nota-nova]')){S.notas=S.notas||[];const id=uid();S.notas.unshift({id,html:'',em:new Date().toISOString()});save();render();const el=document.querySelector(`[data-nota="${id}"]`);if(el)el.focus();return}
+ const d=e.target.closest('[data-nota-del]');
+ if(d){const id=d.dataset.notaDel,n=(S.notas||[]).find(x=>x.id===id);if(n&&n.html&&!d.classList.contains('sure')){d.classList.add('sure');d.textContent='certeza?';setTimeout(()=>{if(d.isConnected){d.classList.remove('sure');d.textContent='excluir'}},3000);return}
+  S.notas=(S.notas||[]).filter(x=>x.id!==id);save();render();return}
+});
+main.addEventListener('paste',e=>{const tx=e.target.closest&&e.target.closest('.anot .tx');if(!tx)return;e.preventDefault();const t=(e.clipboardData||window.clipboardData).getData('text/plain');document.execCommand('insertText',false,t)});
+main.addEventListener('input',e=>{const tx=e.target.closest&&e.target.closest('.anot .tx');if(!tx)return;const n=(S.notas||[]).find(x=>x.id===tx.dataset.nota);if(!n)return;n.html=limparHtml(tx.innerHTML);n.em=new Date().toISOString();save()},true);
 function copyBackup(){const t=JSON.stringify(S);(navigator.clipboard?navigator.clipboard.writeText(t):Promise.reject()).then(()=>toast('backup copiado · cole num bloco de notas ou no whatsapp')).catch(()=>{location.hash='#ajustes';setTimeout(()=>{const b=document.getElementById('bk');if(b){b.value=t;b.select()}toast('selecionei o backup em ajustes · copie com ctrl+c')},100)})}
 document.getElementById('dockCopy').addEventListener('click',copyBackup);
 document.getElementById('dockSair').addEventListener('click',async()=>{if(pendente)await enviar();await sb.auth.signOut()});
-document.getElementById('head').addEventListener('submit',e=>{if(e.target.id!=='fnomes')return;e.preventDefault();const f=e.target;S.config.noiva=f.noiva.value.trim();S.config.noivo=f.noivo.value.trim();if(f.data.value)S.config.data=f.data.value;save();render();toast('que comece ♡')});
+main.addEventListener('submit',e=>{if(e.target.id!=='fnomes')return;e.preventDefault();const f=e.target;S.config.noiva=f.noiva.value.trim();S.config.noivo=f.noivo.value.trim();if(f.data.value)S.config.data=f.data.value;save();render();toast('que comece ♡')});
 function restore(txt){try{const d=JSON.parse(txt);if(!d.config)throw 0;S=d;for(const k in base)if(S[k]===undefined)S[k]=base[k];migrate();aplicarTemaSite(true);save();location.hash='#inicio';render();toast('backup restaurado ♡')}catch(x){toast('isso não parece um backup do sistema')}}
 main.addEventListener('change',e=>{
  const el=e.target;
@@ -880,9 +1040,9 @@ main.addEventListener('click',e=>{
 /* ---------- entrar ---------- */
 function telaEntrar(modo='entrar',aviso=''){
  aplicarTemaSite(false);
- document.body.classList.add('fora');document.getElementById('main').innerHTML='';
+ document.body.classList.add('fora');document.getElementById('main').innerHTML='';document.getElementById('side').innerHTML='';
  const criar=modo==='criar';
- document.getElementById('head').innerHTML=`<div class="entrar"><div><h1>casamento</h1><p class="sub">convidados, mesas, madrinhas, orçamento e a lista de presentes, tudo num lugar só. entre pra continuar de onde vocês pararam.</p></div>
+ document.getElementById('login').innerHTML=`<div class="entrar"><div><h1>casamento</h1><p class="sub">convidados, mesas, madrinhas, orçamento e a lista de presentes, tudo num lugar só. entre pra continuar de onde vocês pararam.</p></div>
  <form id="fl" autocomplete="on"><h2>${criar?'Criar conta':'Entrar'}</h2>
   <label>e-mail<input type="email" name="email" required autocomplete="email"></label>
   <label>senha<input type="password" name="senha" required minlength="6" autocomplete="${criar?'new-password':'current-password'}"></label>
@@ -906,7 +1066,7 @@ function telaEntrar(modo='entrar',aviso=''){
 }
 async function entrou(){
  document.body.classList.remove('fora');
- document.getElementById('head').innerHTML='';document.getElementById('main').innerHTML='<p class="empty">carregando…</p>';
+ document.getElementById('login').innerHTML='';document.getElementById('head').innerHTML='';document.getElementById('main').innerHTML='<p class="empty">carregando…</p>';
  await carregarPlano();
  aplicarTemaSite(true);
  if(/=/.test(location.hash))history.replaceState(null,'',location.pathname+location.search+'#inicio');
