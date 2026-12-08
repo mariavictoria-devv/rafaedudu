@@ -279,3 +279,65 @@ footer .ass{font-size:22px}
  .pagina{padding-top:10px}
 }
 html{scroll-padding-top:80px}
+
+/* celular: menor e centralizado */
+@media (max-width:600px){
+ body{font-size:14px}
+ .pagina{padding:8px 10px 24px}
+ .topo-l{padding:6px 6px 6px 8px;border-radius:15px;margin-bottom:10px}
+ .topo-l .marca img,.topo-l .marca i{width:28px;height:28px}
+ .topo-l .marca b{font-size:12.5px}
+ .topo-l nav a{font-size:11.5px;padding:7px 10px}
+ .cartao{border-radius:18px}
+ .perfil{padding:22px 14px 14px}
+ .perfil .avatar{width:72px;height:72px}
+ .perfil .avatar span{font-size:22px}
+ .perfil h1{font-size:26px;margin-top:12px}
+ .perfil .tipo{font-size:12px}
+ .perfil .desc{font-size:13.5px;margin-top:10px}
+ .perfil .infos{gap:6px;margin-top:16px}
+ .perfil .info{padding:10px 12px;border-radius:13px;gap:10px}
+ .perfil .info i{width:30px;height:30px;border-radius:9px}
+ .perfil .info i svg{width:15px;height:15px}
+ .perfil .info b{font-size:13px}
+ .perfil .info small{font-size:11px}
+ .perfil .info .end{font-size:12px}
+ .perfil .info a.chegar{font-size:11.5px;padding:6px 11px;margin-top:7px}
+ .rsvp.cartao{padding:8px;margin-top:10px}
+ .rsvp .txt{text-align:center;padding:14px 10px 4px}
+ .rsvp h2{font-size:18px}
+ .rsvp p{font-size:13px;margin-left:auto;margin-right:auto}
+ .rsvp form{padding:14px;gap:10px;border-radius:15px}
+ .rsvp .intro{font-size:12.5px;text-align:center}
+ label.f{font-size:12px;gap:4px}
+ label.f input,label.f textarea,label.f select{padding:10px 12px;font-size:15px;border-radius:11px}
+ .btn{min-height:42px;font-size:14px;padding:0 18px}
+ .rsvp .sn button{min-height:36px;font-size:13.5px}
+ .rsvp .ok h3,.rsvp .feito h3{font-size:23px}
+ .painel{padding:14px 10px;margin-top:10px}
+ .titulo{justify-content:center;text-align:center;margin-bottom:12px}
+ .titulo .t{flex-direction:column;gap:8px}
+ .titulo .t i{width:36px;height:36px}
+ .titulo h2{font-size:18px}
+ .titulo p{font-size:12.5px}
+ .filtros{margin-bottom:14px;padding:4px}
+ .chip{font-size:12.5px;padding:6px 12px;min-height:32px}
+ .grade{gap:18px 10px}
+ .pres .ft{border-radius:15px}
+ .pres .selo{font-size:10.5px;padding:3px 9px;left:7px;top:7px}
+ .pres .cp{padding:8px 2px 0;gap:2px}
+ .pres h3{font-size:13px}
+ .pres .pr{font-size:12px}
+ .pres .acao{padding-top:8px}
+ .pres .acao .btn{min-height:36px;font-size:12.5px}
+ .pres.feito .ft::after{font-size:10.5px;padding:4px 8px}
+ footer{padding:26px 16px 20px}
+ footer .ass{font-size:19px}
+ .mdl .box{border-radius:22px}
+ .mdl h3{font-size:26px}
+ .mdl .cp{padding:16px 14px 14px}
+}
+@media (max-width:600px){
+ .perfil .infos{grid-template-columns:1fr 1fr}
+ .perfil .info.onde{grid-column:1/-1}
+}
