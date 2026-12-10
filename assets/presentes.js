@@ -155,7 +155,7 @@ const PAG = {};
 const filtraBusca = (r, ...campos) => !busca || campos.some(c => String(c || '').toLowerCase().includes(busca.toLowerCase()));
 
 const linhaMov = (r, acoes) => `<div class="linha mov ${acoes ? 'comacoes' : ''}">
-  <div class="quem"><span class="ini">${esc(ini(r.nome))}</span><div><b>${esc(r.nome)}</b><small>${esc([r.mensagem, r.contato].filter(Boolean).join(' · ') || (r.metodo === 'pix' ? 'via pix' : 'vai comprar o presente'))}</small></div></div>
+  <div class="quem"><span class="ini">${esc(ini(r.nome))}</span><div><b>${esc(r.nome)}</b><small>${esc([r.mensagem, r.contato].filter(Boolean).join(' · ') || (r.metodo === 'pix' ? 'via pix' : 'vai comprar o presente'))}${r.comprado_em ? ' · já comprou ✓' : ''}</small></div></div>
   <div class="c2">${esc(nomePres(r.presente_id))}</div>
   <div class="dt c3">${esc(quando(r.criada_em))}</div>
   <div><span class="pill ${r.status}">${r.status === 'reservado' ? 'vai dar' : r.status}</span></div>
@@ -228,7 +228,7 @@ PAG.presentes = () => {
       info = `<span class="info">${brl(c)} de ${brl(p.valor)}${pe ? ` · ${brl(pe)} pendente` : ''}</span><div class="barra"><i style="width:${Math.min(100, c / t * 100)}%"></i><i class="p" style="width:${Math.min(100 - Math.min(100, c / t * 100), pe / t * 100)}%"></i></div>`; }
     else info = `<span class="info">${p.valor ? brl(p.valor) + ' · ' : ''}${usados(p)} de ${p.quantidade} ${p.quantidade === 1 ? 'escolhido' : 'escolhidos'}${p.categoria ? ' · ' + esc(p.categoria) : ''}</span>`;
     const quem = RES.filter(r => r.presente_id === p.id && r.status !== 'cancelado');
-    if (quem.length) info += `<div class="quem-deu">${IC.presencas}<span>${p.tipo === 'vaquinha' ? 'quem ajudou' : quem.length > 1 ? 'quem escolheu' : 'escolhido por'}: <b>${quem.map(r => esc(r.nome) + (p.tipo === 'vaquinha' && r.valor ? ' (' + brl(r.valor) + ')' : '')).join(', ')}</b></span></div>`;
+    if (quem.length) info += `<div class="quem-deu">${IC.presencas}<span>${p.tipo === 'vaquinha' ? 'quem ajudou' : quem.length > 1 ? 'quem escolheu' : 'escolhido por'}: <b>${quem.map(r => esc(r.nome) + (p.tipo === 'vaquinha' && r.valor ? ' (' + brl(r.valor) + ')' : '') + (r.comprado_em ? ' (já comprou ✓)' : '')).join(', ')}</b></span></div>`;
     return `<div class="pres ${p.ativo ? '' : 'off'}"><div class="ft">${safeUrl(p.foto_url) ? `<img src="${esc(p.foto_url)}" alt="" loading="lazy">` : IC.presentes}<span class="tp">${TIPO_PRES[p.tipo]}</span></div>
       <div class="cp"><h3>${esc(p.nome) || 'sem nome'}</h3>${info}
        <div class="bt"><button class="btn peq" data-a="editar-presente" data-id="${p.id}">editar</button><button class="btn peq claro" data-a="dar-presente" data-id="${p.id}">${p.tipo === 'vaquinha' ? 'registrar pix' : 'marcar como dado'}</button><button class="btn peq claro" data-a="ativo" data-id="${p.id}">${p.ativo ? 'ocultar' : 'mostrar'}</button><button class="btn peq perigo" data-a="del-pres" data-id="${p.id}">excluir</button></div></div></div>`;

@@ -369,22 +369,30 @@ function meusPresentes() {
         btn.disabled = false;
         if (error) { er.textContent = semFuncao(error) ? 'essa parte ainda está sendo ligada pelos noivos. tente mais tarde.' : msgErro(error); er.hidden = false; return; }
         guardarQuem({ nome, telefone });
-        mostrarMeus(box, data || []);
+        mostrarMeus(box, data || [], nome, telefone);
       };
     }
   });
 }
 
-function mostrarMeus(box, itens) {
-  const sit = r => r.metodo === 'pix' ? (r.status === 'confirmado' ? `Pix de ${brl(r.valor)} · recebido ✓` : `Pix de ${brl(r.valor)} · os noivos vão confirmar`) : 'você vai comprar esse presente';
+function mostrarMeus(box, itens, nome, telefone) {
+  const sit = r => r.metodo === 'pix' ? (r.status === 'confirmado' ? `Pix de ${brl(r.valor)} · recebido ✓` : `Pix de ${brl(r.valor)} · os noivos vão confirmar`) : r.comprado ? 'você já comprou esse presente ✓' : 'você vai comprar esse presente';
   box.querySelector('#corpo').innerHTML = `<h3>O que eu escolhi</h3>
    ${itens.length ? `<div style="display:grid;gap:12px;margin-top:16px">${itens.map(r => `
     <div style="display:flex;gap:12px;align-items:center;padding:12px;border-radius:var(--r-sm);background:rgba(var(--rgb),.05)">
      ${safeUrl(r.foto_url) ? `<img src="${esc(r.foto_url)}" alt="" style="width:64px;height:64px;object-fit:cover;border-radius:10px;flex:none">` : `<span style="width:64px;height:64px;display:grid;place-items:center;flex:none">${IC.presente}</span>`}
      <div style="flex:1;min-width:0"><b style="display:block">${esc(r.nome)}</b><span class="nota">${esc(sit(r))}</span>
-      ${r.metodo !== 'pix' && safeUrl(r.link) ? `<a class="btn sec" style="margin-top:8px;padding:8px 14px;font-size:13.5px" href="${esc(r.link)}" target="_blank" rel="noopener">${IC.loja} ver na loja</a>` : ''}</div>
+      ${r.metodo !== 'pix' ? `<div style="display:flex;gap:8px;flex-wrap:wrap;margin-top:8px">${r.comprado
+        ? `<button class="btn sec" style="padding:8px 14px;font-size:13.5px" data-comprei="${r.id}" data-v="0">desfazer</button>`
+        : `${safeUrl(r.link) ? `<a class="btn sec" style="padding:8px 14px;font-size:13.5px" href="${esc(r.link)}" target="_blank" rel="noopener">${IC.loja} ver na loja</a>` : ''}<button class="btn" style="padding:8px 14px;font-size:13.5px" data-comprei="${r.id}" data-v="1">✓ já comprei</button>`}</div>` : ''}</div>
     </div>`).join('')}</div>`
     : '<p class="desc" style="margin-top:12px">Não achei nenhum presente com esse nome e telefone. Confira se são os mesmos que você usou quando escolheu.</p>'}
    <div class="bts"><button class="btn sec" data-fechar>voltar pra lista</button></div>`;
-  box.scrollTop = 0;
+  box.querySelectorAll('[data-comprei]').forEach(b => b.onclick = async () => {
+    const r = itens.find(x => x.id === b.dataset.comprei), sim = b.dataset.v === '1';
+    b.disabled = true;
+    const { error } = await sb.rpc('marcar_comprado', { p_slug: slug, p_nome: nome, p_telefone: telefone, p_reserva: r.id, p_comprado: sim });
+    if (error) { b.disabled = false; toast(semFuncao(error) ? 'essa parte ainda está sendo ligada pelos noivos. tente mais tarde.' : msgErro(error)); return; }
+    r.comprado = sim; toast(sim ? 'anotado! obrigada ♡' : 'pronto, desfeito'); mostrarMeus(box, itens, nome, telefone);
+  });
 }
