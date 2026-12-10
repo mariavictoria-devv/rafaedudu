@@ -101,10 +101,9 @@ function desenharPresentes() {
   const sel = P.filter(fn), algumaCat = sel.some(p => String(p.categoria || '').trim());
   const grupos = porCategoria(algumaCat ? sel.map(p => String(p.categoria || '').trim() ? p : { ...p, categoria: 'outros' }) : sel, (a, b) => feito(a) - feito(b));
   const lista = grupos.flatMap(g => g.itens);
-  const temCats = grupos.some(g => g.cat);
   document.getElementById('grade').innerHTML = !P.length
     ? '<div class="vazio">Os noivos ainda estão montando a lista. Volte daqui a pouquinho.</div>'
-    : lista.length ? (temCats ? grupos.map(g => `<h3 class="catT">${esc(g.cat || 'outros')}</h3><div class="grade">${g.itens.map(cartao).join('')}</div>`).join('') : `<div class="grade">${lista.map(cartao).join('')}</div>`) : '<div class="vazio">Nada nesse filtro.</div>';
+    : lista.length ? `<div class="grade">${lista.map(cartao).join('')}</div>` : '<div class="vazio">Nada nesse filtro.</div>';
 }
 
 function cartao(p) {
