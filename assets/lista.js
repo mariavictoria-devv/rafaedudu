@@ -1,5 +1,5 @@
 import { sb } from './config.js';
-import { esc, num, brl, safeUrl, dataLonga, diasAte, toast, copiar, modal, msgErro, ordemCat, porCategoria } from './comum.js';
+import { esc, num, brl, safeUrl, dataLonga, diasAte, toast, copiar, modal, msgErro, ordemCat, ordemItens } from './comum.js';
 import { pixCopiaECola, qrSvg } from './pix.js';
 import { aplicarTema } from './tema.js';
 
@@ -96,11 +96,11 @@ function desenharPresentes() {
     + cats.map(c => `<button class="chip ${filtro === 'c:' + c ? 'on' : ''}" data-f="c:${esc(c)}">${esc(c)}</button>`).join('');
   document.getElementById('filtros').innerHTML = P.length ? filtros : '';
   const fn = filtro.startsWith('c:') ? (p => String(p.categoria || '').trim().toLowerCase() === filtro.slice(2).toLowerCase()) : (F[filtro] || F.todos);
-  // por lugar (a-z, "outros" no fim); dentro de cada lugar, por nome (a-z), com os já escolhidos no fim
+  // primeiro os disponíveis, depois os já escolhidos; cada parte por lugar (a-z, "outros" no fim) e por nome (a-z)
   const feito = p => (escolhidoTodo(p) || vaqCompleta(p)) ? 1 : 0;
   const sel = P.filter(fn), algumaCat = sel.some(p => String(p.categoria || '').trim());
-  const grupos = porCategoria(algumaCat ? sel.map(p => String(p.categoria || '').trim() ? p : { ...p, categoria: 'outros' }) : sel, (a, b) => feito(a) - feito(b));
-  const lista = grupos.flatMap(g => g.itens);
+  const cat = p => algumaCat && !String(p.categoria || '').trim() ? 'outros' : p.categoria;
+  const lista = [...sel].sort((a, b) => feito(a) - feito(b) || ordemItens({ ...a, categoria: cat(a) }, { ...b, categoria: cat(b) }));
   document.getElementById('grade').innerHTML = !P.length
     ? '<div class="vazio">Os noivos ainda estão montando a lista. Volte daqui a pouquinho.</div>'
     : lista.length ? `<div class="grade">${lista.map(cartao).join('')}</div>` : '<div class="vazio">Nada nesse filtro.</div>';
