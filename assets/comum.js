@@ -63,3 +63,20 @@ export const msgErro = e => {
   if (/Password should be/i.test(m)) return 'a senha precisa ter pelo menos 6 caracteres.';
   return m.replace(/^.*?ERROR:\s*/, '') || 'algo deu errado.';
 };
+
+// ---------- ordem da lista: por lugar (a-z, "outros" e sem categoria no fim) e, dentro de cada lugar, por nome (a-z)
+const _cmp = (a, b) => String(a || '').localeCompare(String(b || ''), 'pt', { sensitivity: 'base', numeric: true });
+export const catChave = c => String(c || '').trim().toLowerCase();
+const _peso = c => { const k = catChave(c); return k === '' ? 2 : k === 'outros' || k === 'outro' ? 1 : 0; };
+export const ordemCat = (a, b) => _peso(a) - _peso(b) || _cmp(a, b);
+export const ordemItens = (a, b) => ordemCat(a.categoria, b.categoria) || _cmp(a.nome, b.nome);
+// junta os itens por lugar, já na ordem certa: [{ cat, itens }]
+export function porCategoria(itens, extra = () => 0) {
+  const g = new Map();
+  [...itens].sort((a, b) => ordemCat(a.categoria, b.categoria) || extra(a, b) || _cmp(a.nome, b.nome)).forEach(p => {
+    const k = catChave(p.categoria);
+    if (!g.has(k)) g.set(k, { cat: String(p.categoria || '').trim(), itens: [] });
+    g.get(k).itens.push(p);
+  });
+  return [...g.values()];
+}

@@ -268,3 +268,7 @@
  .pz h3,.mdl h3{font-size:18px}
  .pz .cab{display:none}
 }
+
+.pz .catT{font-family:var(--ft);font-weight:400;font-size:15px;letter-spacing:2px;text-transform:uppercase;color:var(--ink);margin:26px 2px 12px;display:flex;align-items:center;gap:10px}
+.pz .catT:first-of-type{margin-top:6px}
+.pz .catT span{font-family:inherit;font-size:12px;letter-spacing:0;color:var(--muted)}

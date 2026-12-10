@@ -1,7 +1,7 @@
 // Área de presentes dentro do site do casamento (aba “presentes”).
 import { sb } from './config.js';
 import { exportarPDF } from './pdf.js';
-import { esc, num, brl, safeUrl, dataLonga, diasAte, quando, toast, copiar, modal, msgErro } from './comum.js';
+import { esc, num, brl, safeUrl, dataLonga, diasAte, quando, toast, copiar, modal, msgErro, ordemCat, porCategoria } from './comum.js';
 import { pixCopiaECola, normalizarChave, validarChave, qrSvg } from './pix.js';
 import { PADRAO, PALETAS, FONTES_TITULO, FONTES_TEXTO, normalizar, aplicarTema, carregarFontes, contraste } from './tema.js';
 
@@ -27,7 +27,7 @@ const IC = {
 
 const NAV = [['inicio', 'resumo'], ['presentes', 'presentes'], ['movimentacoes', 'quem deu o quê'], ['presencas', 'presenças'], ['evento', 'evento e lista'], ['aparencia', 'aparência']];
 const TIPOS_LISTA = ['chá de panela', 'chá de casa nova', 'chá bar', 'casamento', 'noivado', 'aniversário', 'outro'];
-const CATS = ['cozinha', 'sala', 'quarto', 'banheiro', 'lavanderia', 'decoração', 'eletros', 'mesa posta', 'lua de mel', 'outros'];
+const CATS = ['cozinha', 'sala', 'quarto', 'banheiro', 'lavanderia', 'decoração', 'eletros', 'mesa posta', 'lua de mel', 'outros'].sort(ordemCat);
 const TIPO_PRES = { livre: 'presente livre', link: 'link de loja', vaquinha: 'vaquinha' };
 
 /* ---------- estado ---------- */
@@ -235,7 +235,7 @@ PAG.presentes = () => {
   };
   return `<div class="titulo"><div><h2>Presentes</h2><p>${PRES.length} na lista · ${PRES.filter(p => p.tipo === 'vaquinha').length} vaquinhas</p></div><button class="btn" data-a="novo-presente">${IC.mais} novo presente</button></div>
    <div class="filtros">${Object.keys(F).map(k => `<button class="chip ${fPres === k ? 'on' : ''}" data-a="fpres" data-v="${k}">${nomesF[k]}<span>${PRES.filter(F[k]).length}</span></button>`).join('')}</div>
-   ${lista.length ? `<div class="pgrid">${lista.map(card).join('')}</div>` : `<div class="vazio">${PRES.length ? 'nada nesse filtro.' : 'sua lista ainda está vazia. clique em “novo presente” pra começar.'}</div>`}`;
+   ${lista.length ? porCategoria(lista).map(g => `<h4 class="catT">${esc(g.cat || 'sem categoria')}<span>${g.itens.length}</span></h4><div class="pgrid">${g.itens.map(card).join('')}</div>`).join('') : `<div class="vazio">${PRES.length ? 'nada nesse filtro.' : 'sua lista ainda está vazia. clique em “novo presente” pra começar.'}</div>`}`;
 };
 
 PAG.movimentacoes = () => {
@@ -400,7 +400,7 @@ function abrirPresente(id) {
     <label class="f"><span data-rot-valor>valor</span><input name="valor" value="${p.valor != null && p.valor !== '' ? String(p.valor).replace('.', ',') : ''}" inputmode="decimal" placeholder="0,00"></label>
     <label class="f" data-nao="vaquinha">quantidade<input type="number" name="quantidade" min="1" max="99" value="${p.quantidade || 1}"></label>
     <label class="f">categoria<input name="categoria" value="${esc(p.categoria)}" list="cats" placeholder="cozinha"></label>
-    <datalist id="cats">${CATS.map(c => `<option>${c}</option>`).join('')}</datalist>
+    <datalist id="cats">${[...new Set([...CATS, ...PRES.map(x => String(x.categoria || '').trim()).filter(Boolean)])].sort(ordemCat).map(c => `<option>${esc(c)}</option>`).join('')}</datalist>
     <label class="f tudo" data-so="livre">onde encontrar (opcional)<input name="link_livre" value="${p.tipo === 'livre' ? esc(p.link) : ''}" placeholder="link de referência, se quiser"></label>
     <div class="macts tudo"><button type="button" class="btn claro" data-fechar>cancelar</button><button class="btn" type="submit">${IC.check} salvar</button></div>
    </form>`, { largura: 680, onOpen: (box, fechar) => {
