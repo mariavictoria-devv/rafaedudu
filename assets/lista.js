@@ -70,7 +70,7 @@ function desenhar() {
   </section>
 
   <section class="painel cartao" id="presentes">
-   <div class="titulo"><div class="t"><i>${IC.presente}</i><div><h2>Lista de presentes</h2><p>Escolha um presente e avise a gente por aqui, assim ninguém repete.${temPix() ? ' Se preferir, dá pra ajudar com qualquer valor via Pix.' : ''}</p></div></div></div>
+   <div class="titulo"><div class="t"><i>${IC.presente}</i><div><h2>Lista de presentes</h2><p>Escolha um presente e avise a gente por aqui, assim ninguém repete.${temPix() ? ' Se preferir, dá pra ajudar com qualquer valor via Pix.' : ''}</p></div></div><button class="btn suave" id="meus">${IC.presente} eu escolhi</button></div>
    <div class="filtros" id="filtros"></div>
    <div id="grade"></div>
   </section>
@@ -78,6 +78,7 @@ function desenhar() {
   <footer>${l.mensagem ? `<p class="ass">${esc(l.mensagem)}</p>` : `<p class="ass">com carinho, ${esc(l.casal)}</p>`}</footer>
   </div>`;
   desenharPresentes();
+  document.getElementById('meus').onclick = () => meusPresentes();
   ligarRsvp();
 }
 
@@ -95,7 +96,8 @@ function desenharPresentes() {
     + cats.map(c => `<button class="chip ${filtro === 'c:' + c ? 'on' : ''}" data-f="c:${esc(c)}">${esc(c)}</button>`).join('');
   document.getElementById('filtros').innerHTML = P.length ? filtros : '';
   const fn = filtro.startsWith('c:') ? (p => p.categoria === filtro.slice(2)) : (F[filtro] || F.todos);
-  const lista = P.filter(fn);
+  // os já escolhidos (ou vaquinhas completas) vão pro fim
+  const lista = P.filter(fn).sort((a, b) => (escolhidoTodo(a) || vaqCompleta(a)) - (escolhidoTodo(b) || vaqCompleta(b)));
   document.getElementById('grade').innerHTML = !P.length
     ? '<div class="vazio">Os noivos ainda estão montando a lista. Volte daqui a pouquinho.</div>'
     : lista.length ? `<div class="grade">${lista.map(cartao).join('')}</div>` : '<div class="vazio">Nada nesse filtro.</div>';
@@ -191,19 +193,26 @@ function formNome(box, fechar, p, metodo, valor) {
   box.querySelector('#corpo').innerHTML = `<h3>${metodo === 'pix' ? 'Quase lá!' : 'Que presente lindo!'}</h3>
    <p class="desc">${metodo === 'pix' ? 'Deixe seu nome pros noivos saberem de quem é o Pix. Ele aparece como “a confirmar” até eles conferirem.' : 'Deixe seu nome pra marcarmos esse presente como escolhido.'}</p>
    <form id="fnome" style="display:grid;gap:12px;margin-top:16px">
-    <label class="f">seu nome<input name="nome" required autocomplete="name" placeholder="nome e sobrenome"></label>
+    <label class="f">seu nome<input name="nome" required autocomplete="name" placeholder="nome e sobrenome" value="${esc(quemSou().nome)}"></label>
+    <label class="f">seu telefone (com DDD)<input name="telefone" required autocomplete="tel" inputmode="tel" placeholder="(21) 99999-9999" value="${esc(quemSou().telefone)}"></label>
+    <p class="nota">Com esse nome e telefone você vê depois, em “eu escolhi”, os presentes que escolheu e o link pra comprar.</p>
     <label class="f">recado pros noivos (opcional)<textarea name="mensagem"></textarea></label>
     <p class="erro" id="ferr" hidden></p>
     <button class="btn" type="submit">${metodo === 'pix' ? 'avisar que mandei o Pix' : 'confirmar presente'}</button>
    </form>`;
   const f = box.querySelector('#fnome'); f.nome.focus();
+  f.telefone.oninput = () => { f.telefone.value = mascara(f.telefone.value); };
   f.onsubmit = async e => {
     e.preventDefault();
+    const er = box.querySelector('#ferr');
+    const nome = f.nome.value.trim().replace(/\s+/g, ' '), telefone = mascara(f.telefone.value);
+    if (soNum(telefone).length < 10) { er.textContent = 'escreva o telefone com DDD, tá?'; er.hidden = false; return; }
     const btn = f.querySelector('[type=submit]'); btn.disabled = true;
-    const { error } = await sb.rpc('reservar', { p_presente: p.id, p_nome: f.nome.value.trim(), p_mensagem: f.mensagem.value.trim(), p_contato: '', p_valor: valor, p_metodo: metodo });
+    const { error } = await sb.rpc('reservar', { p_presente: p.id, p_nome: nome, p_mensagem: f.mensagem.value.trim(), p_contato: telefone, p_valor: valor, p_metodo: metodo });
+    if (!error) guardarQuem({ nome, telefone });
     btn.disabled = false;
     if (error) { const er = box.querySelector('#ferr'); er.textContent = msgErro(error); er.hidden = false; return; }
-    box.querySelector('#corpo').innerHTML = `<div class="obg"><div class="ok-ic">✓</div><h3>Obrigada!</h3><p>${metodo === 'pix' ? 'Os noivos vão confirmar assim que o Pix cair.' : 'Seu presente ficou marcado na lista.'}</p>${D.lista.mensagem ? `<p class="msg">${esc(D.lista.mensagem)}</p>` : ''}<div class="bts"><button class="btn" data-fechar>voltar pra lista</button></div></div>`;
+    box.querySelector('#corpo').innerHTML = `<div class="obg"><div class="ok-ic">✓</div><h3>Obrigada!</h3><p>${metodo === 'pix' ? 'Os noivos vão confirmar assim que o Pix cair.' : 'Seu presente ficou marcado na lista.'}</p><p class="nota" style="margin-top:10px">Pra ver de novo o que você escolheu e o link da loja, toque em <b>eu escolhi</b>, lá na lista.</p>${D.lista.mensagem ? `<p class="msg">${esc(D.lista.mensagem)}</p>` : ''}<div class="bts"><button class="btn" data-fechar>voltar pra lista</button></div></div>`;
     box.querySelector('.top img')?.remove();
     try { D = await carregar(); desenharPresentes(); } catch (x) {}
   };
@@ -326,3 +335,56 @@ app.addEventListener('click', e => {
 });
 
 iniciar();
+
+/* ---------- "eu escolhi": a pessoa vê os presentes que ela escolheu ---------- */
+const CHAVE_QUEM = 'presenteou:' + slug;
+function quemSou() {
+  try { const q = JSON.parse(localStorage.getItem(CHAVE_QUEM)); if (q && q.nome) return q; } catch (e) {}
+  return { nome: EU?.nome || '', telefone: EU?.telefone || '' };
+}
+const guardarQuem = v => { try { localStorage.setItem(CHAVE_QUEM, JSON.stringify(v)); } catch (e) {} };
+
+function meusPresentes() {
+  const q = quemSou();
+  modal(`<div class="top"><button class="x" data-fechar aria-label="fechar">×</button></div><div class="cp" id="corpo">
+    <h3>O que eu escolhi</h3>
+    <p class="desc">Use o mesmo nome e telefone que você colocou quando escolheu o presente.</p>
+    <form id="fmeus" style="display:grid;gap:12px;margin-top:16px">
+     <label class="f">seu nome<input name="nome" required autocomplete="name" placeholder="nome e sobrenome" value="${esc(q.nome)}"></label>
+     <label class="f">seu telefone (com DDD)<input name="telefone" required autocomplete="tel" inputmode="tel" placeholder="(21) 99999-9999" value="${esc(q.telefone)}"></label>
+     <p class="erro" id="merr" hidden></p>
+     <button class="btn" type="submit">ver meus presentes</button>
+    </form></div>`, {
+    onOpen: box => {
+      const f = box.querySelector('#fmeus');
+      f.telefone.oninput = () => { f.telefone.value = mascara(f.telefone.value); };
+      (q.nome ? f.telefone : f.nome).focus();
+      f.onsubmit = async e => {
+        e.preventDefault();
+        const er = box.querySelector('#merr'), btn = f.querySelector('[type=submit]');
+        const nome = f.nome.value.trim().replace(/\s+/g, ' '), telefone = mascara(f.telefone.value);
+        if (soNum(telefone).length < 10) { er.textContent = 'escreva o telefone com DDD, tá?'; er.hidden = false; return; }
+        btn.disabled = true; er.hidden = true;
+        const { data, error } = await sb.rpc('meus_presentes', { p_slug: slug, p_nome: nome, p_telefone: telefone });
+        btn.disabled = false;
+        if (error) { er.textContent = semFuncao(error) ? 'essa parte ainda está sendo ligada pelos noivos. tente mais tarde.' : msgErro(error); er.hidden = false; return; }
+        guardarQuem({ nome, telefone });
+        mostrarMeus(box, data || []);
+      };
+    }
+  });
+}
+
+function mostrarMeus(box, itens) {
+  const sit = r => r.metodo === 'pix' ? (r.status === 'confirmado' ? `Pix de ${brl(r.valor)} · recebido ✓` : `Pix de ${brl(r.valor)} · os noivos vão confirmar`) : 'você vai comprar esse presente';
+  box.querySelector('#corpo').innerHTML = `<h3>O que eu escolhi</h3>
+   ${itens.length ? `<div style="display:grid;gap:12px;margin-top:16px">${itens.map(r => `
+    <div style="display:flex;gap:12px;align-items:center;padding:12px;border-radius:var(--r-sm);background:rgba(var(--rgb),.05)">
+     ${safeUrl(r.foto_url) ? `<img src="${esc(r.foto_url)}" alt="" style="width:64px;height:64px;object-fit:cover;border-radius:10px;flex:none">` : `<span style="width:64px;height:64px;display:grid;place-items:center;flex:none">${IC.presente}</span>`}
+     <div style="flex:1;min-width:0"><b style="display:block">${esc(r.nome)}</b><span class="nota">${esc(sit(r))}</span>
+      ${r.metodo !== 'pix' && safeUrl(r.link) ? `<a class="btn sec" style="margin-top:8px;padding:8px 14px;font-size:13.5px" href="${esc(r.link)}" target="_blank" rel="noopener">${IC.loja} ver na loja</a>` : ''}</div>
+    </div>`).join('')}</div>`
+    : '<p class="desc" style="margin-top:12px">Não achei nenhum presente com esse nome e telefone. Confira se são os mesmos que você usou quando escolheu.</p>'}
+   <div class="bts"><button class="btn sec" data-fechar>voltar pra lista</button></div>`;
+  box.scrollTop = 0;
+}
