@@ -722,7 +722,7 @@ P.convidados={nav:'convidados',
    <td><button class="bd ${r.mesaId&&mesaNome(r)?'bm':'nil'}" data-cyc="mesa" data-id="${r.id}" title="clique pra mudar">${esc(mesaNome(r))||'sem mesa'}</button></td>
    <td><button class="bd ${r.convite?'ok':'nil'}" data-cyc="convite" data-id="${r.id}" title="clique pra mudar">${r.convite?'entregue':'não entregue'}</button></td>
    <td class="act"><button class="btn sm ghost" data-edit="${r.id}">editar</button><button class="x" data-del="convidados" data-id="${r.id}">excluir</button></td></tr>`;
-  return`<div class="toolbar"><button class="btn" data-edit="">+ novo convidado</button><input class="fi search" id="fq" placeholder="buscar nome ou mesa…" value="${esc(F.q)}">${pdfBtn('convidados')}</div>
+  return`<div class="toolbar"><button class="btn" data-edit="">+ novo convidado</button><button class="btn ghost" id="importar">colar lista</button><input class="fi search" id="fq" placeholder="buscar nome ou mesa…" value="${esc(F.q)}">${pdfBtn('convidados')}</div>
   <div class="filterbox">
    <label>grupo<select id="fg">${opt(['todos',...GRUPOS],F.grupo)}</select></label>
    <label>lado<select id="fl">${opt(['todos','da noiva','do noivo','dos dois'],F.lado)}</select></label>
@@ -767,6 +767,45 @@ function openEdit(id){
  f.onsubmit=e=>{e.preventDefault();const d={};['nome','grupo','lado','presenca','prioridade','tipo','mesaId','contato','restricao','notas'].forEach(k=>d[k]=f[k].value.trim());d.convite=f.convite.checked;
   if(id)Object.assign(r,d);else S.convidados.unshift({id:uid(),...d});
   save();close();const keep=window.scrollY;render();window.scrollTo(0,id?keep:0);toast(id?'convidado atualizado':'convidado adicionado')};
+}
+
+/* colar uma lista pronta (do WhatsApp, bloco de notas...) */
+function lerLista(txt,lado){
+ const sem=s=>low(s).normalize('NFD').replace(/[̀-ͯ]/g,'');
+ const quem=lado==='do noivo'?'noivo':'noiva';
+ const grupoDe=t=>{t=sem(t);
+  if(/famil/.test(t))return lado==='dos dois'?'família da noiva':'família d'+(quem==='noivo'?'o':'a')+' '+quem;
+  if(/igreja/.test(t))return 'igreja';
+  if(/trabalho|servi/.test(t))return 'trabalho';
+  if(/amig/.test(t))return lado==='dos dois'?'amigos em comum':'amigos d'+(quem==='noivo'?'o':'a')+' '+quem;
+  if(/outro/.test(t))return 'outros';return null};
+ let grupo=grupoDe('família')||'outros';const out=[];
+ String(txt||'').split(/\r?\n/).forEach(l=>{l=l.trim();if(!l)return;
+  if(/:\s*$/.test(l)){const g=grupoDe(l);if(g)grupo=g;return}
+  if(/^lista de convidados/i.test(sem(l)))return;
+  const nome=l.replace(/^\d+\s*[-–.)]\s*/,'').trim();if(nome)out.push({nome,grupo})});
+ return out}
+function openImport(){
+ const m=document.getElementById('mdl');
+ m.innerHTML=`<div class="mdl" id="mdlbg"><form class="box" id="iform"><h3>Colar lista de convidados</h3>
+  <p class="note">cole a lista do jeito que ela está: um nome por linha. os números do começo (“1- ”) saem sozinhos, e títulos como “Família:”, “Igreja:” e “Amigos:” viram o grupo de quem vem embaixo.</p>
+  <div class="mgrid">
+   <label class="full">lista<textarea name="txt" rows="12" style="width:100%;font:inherit;border:1px solid rgba(0,0,0,.18)" placeholder="Família:&#10;1- Ana&#10;2- João&#10;&#10;Igreja:&#10;3- Pr. Paulo"></textarea></label>
+   <label>essa lista é<select name="lado">${opt(['da noiva','do noivo','dos dois'],'da noiva')}</select></label>
+   <label class="full"><span id="iprev" class="note">—</span></label>
+  </div>
+  <div class="macts"><button type="button" class="btn ghost" id="icancel">cancelar</button><button type="submit" class="btn">adicionar</button></div></form></div>`;
+ const f=document.getElementById('iform');f.txt.focus();
+ const close=()=>{m.innerHTML='';document.removeEventListener('keydown',esck)};
+ const esck=e=>{if(e.key==='Escape')close()};document.addEventListener('keydown',esck);
+ document.getElementById('icancel').onclick=close;
+ document.getElementById('mdlbg').onclick=e=>{if(e.target.id==='mdlbg')close()};
+ const prev=()=>{const L=lerLista(f.txt.value,f.lado.value);const c={};L.forEach(x=>c[x.grupo]=(c[x.grupo]||0)+1);
+  document.getElementById('iprev').textContent=L.length?L.length+' nomes · '+Object.entries(c).map(([g,n])=>g+': '+n).join(' · '):'—'};
+ f.txt.oninput=prev;f.lado.onchange=prev;
+ f.onsubmit=e=>{e.preventDefault();const L=lerLista(f.txt.value,f.lado.value);if(!L.length){toast('cole pelo menos um nome');return}
+  L.forEach(x=>S.convidados.push({id:uid(),nome:x.nome,lado:f.lado.value,grupo:x.grupo,prioridade:'—',tipo:'adulto',contato:'',convite:false,presenca:'pendente',restricao:'',mesaId:'',notas:''}));
+  save();close();render();toast(L.length+' convidados adicionados')};
 }
 
 const MP={madrinhas:{um:'madrinha',uma:'uma madrinha',a:'a',titulo:'As madrinhas',vazio:'nenhuma madrinha ainda.',caixa:'hidratante, body splash…',cor:'#c9a28a'},
@@ -1075,6 +1114,7 @@ main.addEventListener('click',e=>{
  }
  const op=e.target.closest('[data-open]');if(op&&!e.target.closest('[data-cyc],[data-del]')){openMad(op.dataset.open,op.dataset.lista||'madrinhas');return}
  const ed=e.target.closest('[data-edit]'),cy=e.target.closest('[data-cyc]'),mv=e.target.closest('[data-mv]');
+ if(e.target.id==='importar'){openImport();return}
  if(ed){openEdit(ed.dataset.edit);return}
  if(e.target.id==='fclear'){F=BLANKF();render();return}
  if(cy){e.stopPropagation();const L=S[cy.dataset.l||'convidados'],r=L.find(x=>x.id===cy.dataset.id);if(!r)return;const k=cy.dataset.cyc;if(['convite','carta','caixaPronta','pedido'].includes(k))r[k]=!r[k];else if(k==='mesa'){const ids=['',...S.mesas.map(m=>m.id)];r.mesaId=ids[(ids.indexOf(r.mesaId||'')+1)%ids.length]}else{const c=CYC[k];r[k]=c[(c.indexOf(r[k]||c[0])+1)%c.length]}save();const keep=window.scrollY;render();window.scrollTo(0,keep);return}
